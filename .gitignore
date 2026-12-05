@@ -12,3 +12,6 @@ dist-ssr
 __unconfig*
 todos.json
 .vercel
+
+# Amp orb portals
+.amp/portals/*

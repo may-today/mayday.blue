@@ -1,0 +1,5 @@
+services:
+  dev:
+    command: pnpm exec astro dev --host 127.0.0.1 --port $PORT
+    portal:
+      title: Astro dev server
