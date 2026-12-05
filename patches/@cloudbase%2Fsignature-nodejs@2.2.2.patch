@@ -1,0 +1,14 @@
+diff --git a/lib/signer.js b/lib/signer.js
+index 18a58149653978c1ed864b0054934e3391de0846..fca2cb2438c4275b9ff319ef0be82979e90a0aee 100644
+--- a/lib/signer.js
++++ b/lib/signer.js
+@@ -8,7 +8,8 @@ const isStream = require("is-stream");
+ const utils_1 = require("./utils");
+ const utils_lang_1 = require("./utils.lang");
+ const keyvalue_1 = require("./keyvalue");
+-const debug = util.debuglog('@cloudbase/signature');
++// Patched: workerd's util.debuglog always prints, which would log signing keys.
++const debug = () => { };
+ exports.signedParamsSeparator = ';';
+ const HOST_KEY = 'host';
+ const CONTENT_TYPE_KEY = 'content-type';

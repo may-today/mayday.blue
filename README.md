@@ -12,6 +12,20 @@ bun run dev:mock   # 不连 CloudBase，用内存 mock；登录页有「模拟�
 bun run dev        # 连真实 CloudBase，需要先按 .env.example 配置 .env
 ```
 
+## 部署
+
+部署在 Cloudflare Workers，worker 名为 `mayday-blue`，配置写在 `vite.config.ts` 的 `nitro()` 里。
+
+```sh
+bunx wrangler secret put TENCENTCLOUD_SECRET_ID
+bunx wrangler secret put TENCENTCLOUD_SECRET_KEY
+bun run deploy     # vite build，再 wrangler deploy
+```
+
+`bun run build && bunx wrangler dev` 可以在本地的 Workers 运行时里跑构建产物。`WXACODE_ENV_VERSION` 这类普通变量可以在 Cloudflare 控制台里设，部署时会保留。
+
+`@cloudbase/signature-nodejs` 打了补丁（`patches/`）：它用 `util.debuglog` 打印签名中间值，Workers 里的 `debuglog` 总会输出，会把签名密钥写进日志。
+
 ## 登录是怎么工作的
 
 1. 网页服务端调用 `auth` 云函数的 `createLogin`，拿到小程序码和 ticket。poll secret 存进 HttpOnly cookie，不会交给前端 JS。

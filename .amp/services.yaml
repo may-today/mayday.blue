@@ -1,5 +1,5 @@
 services:
   dev:
-    command: pnpm exec astro dev --host 127.0.0.1 --port $PORT
+    command: CLOUDBASE_MOCK=1 bunx vite dev --host 127.0.0.1 --port $PORT
     portal:
-      title: Astro dev server
+      title: Vite dev server (CloudBase mock)

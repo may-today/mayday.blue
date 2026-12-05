@@ -1,17 +1,11 @@
 #!/usr/bin/env bash
-# Prepares a fresh Amp orb: installs the pinned pnpm and project dependencies.
+# Prepares a fresh Amp orb: installs project dependencies with bun.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 step() { echo "==> $1"; SECONDS=0; }
 done_step() { echo "    done in ${SECONDS}s"; }
 
-# The orb's pnpm switches to the version pinned in package.json's
-# packageManager field and caches it, so no separate install is needed.
-step "pnpm install (pnpm $(pnpm -v))"
-pnpm install --frozen-lockfile --prefer-offline
-done_step
-
-step "astro sync (generate content collection types)"
-pnpm exec astro sync
+step "bun install (bun $(bun -v))"
+bun install --frozen-lockfile
 done_step
