@@ -15,3 +15,4 @@ todos.json
 
 # Amp orb portals
 .amp/portals/*
+.dev.vars*

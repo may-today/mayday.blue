@@ -14,7 +14,7 @@ bun run dev        # 连真实 CloudBase，需要先按 .env.example 配置 .env
 
 ## 部署
 
-部署在 Cloudflare Workers，worker 名为 `mayday-blue`，配置写在 `vite.config.ts` 的 `nitro()` 里。
+部署在 Cloudflare Workers，用 `@cloudflare/vite-plugin` 构建，worker 名为 `mayday-blue`，配置在 `wrangler.jsonc`。`vite dev` 和 `vite preview` 都在本地的 Workers 运行时（workerd）里跑服务端代码。
 
 ```sh
 bunx wrangler secret put TENCENTCLOUD_SECRET_ID
@@ -22,7 +22,7 @@ bunx wrangler secret put TENCENTCLOUD_SECRET_KEY
 bun run deploy     # vite build，再 wrangler deploy
 ```
 
-`bun run build && bunx wrangler dev` 可以在本地的 Workers 运行时里跑构建产物。`WXACODE_ENV_VERSION` 这类普通变量可以在 Cloudflare 控制台里设，部署时会保留。
+`bun run build && bun run preview` 可以在本地跑构建产物。注意 preview 读的是 `dist/server/.dev.vars`，不读根目录的 `.env`。`WXACODE_ENV_VERSION` 这类普通变量可以在 Cloudflare 控制台里设，部署时会保留。
 
 `@cloudbase/signature-nodejs` 打了补丁（`patches/`）：它用 `util.debuglog` 打印签名中间值，Workers 里的 `debuglog` 总会输出，会把签名密钥写进日志。
 

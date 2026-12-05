@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mayday-blue",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  // Keep plain variables set in the Cloudflare dashboard across deploys.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
