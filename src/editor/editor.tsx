@@ -262,8 +262,8 @@ const DesktopEditor = ({ editor, id }: { editor: ReturnType<typeof useEditor>; i
         </aside>
 
         <main className="flex min-h-0 min-w-0 flex-col">
-          {/* Transport */}
-          <div className="border-border flex h-12 shrink-0 items-center gap-2 border-b px-3">
+          {/* Transport. Button labels collapse to icons when the column is narrow (container query). */}
+          <div className="border-border @container flex h-12 shrink-0 items-center gap-1.5 border-b px-3">
             <IconButton label="回到开头 Home" onClick={() => transport.seek(0)}>
               <SkipBackIcon />
             </IconButton>
@@ -272,46 +272,48 @@ const DesktopEditor = ({ editor, id }: { editor: ReturnType<typeof useEditor>; i
               onClick={transport.toggle}
               aria-label={transport.playing ? '暂停' : '播放'}
               title="播放 / 暂停（空格）"
-              className="bg-text text-ground flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-primary-hover"
+              className="bg-text text-ground flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-primary-hover"
             >
               {transport.playing ? <PauseIcon /> : <PlayIcon />}
             </button>
-            <span className="num ml-1 font-mono text-[15px]">{formatTime(time)}</span>
-            <span className="text-faint num font-mono text-[13px]">/ {formatTime(presetDuration(doc))}</span>
-            <span className="bg-border mx-2 h-6 w-px" />
-            <Button size="sm" variant="ghost" onClick={() => fileRef.current?.click()}>
-              <UploadIcon size={14} /> {audio ? '换音频' : '载入音频'}
+            <span className="num ml-1 shrink-0 font-mono text-[14px] whitespace-nowrap">
+              {formatTime(time)}
+              <span className="text-faint text-[12px]"> / {formatTime(Math.max(presetDuration(doc), audio?.durationMs ?? 0))}</span>
+            </span>
+            <span className="bg-border mx-1.5 h-5 w-px shrink-0" />
+            <Button size="sm" variant="ghost" className="@max-[800px]:px-2" title={audio ? '换音频' : '载入音频'} onClick={() => fileRef.current?.click()}>
+              <UploadIcon size={14} /> <span className="@max-[800px]:hidden">{audio ? '换音频' : '载入音频'}</span>
             </Button>
             {audio ? (
               <>
-                <span className="text-faint max-w-[200px] truncate text-[12px]" title={audio.name}>
+                <span className="text-faint max-w-[200px] min-w-[3em] truncate text-[12px]" title={audio.name}>
                   {audio.name}
                 </span>
-                <IconButton label="移除音频" onClick={unloadAudio}>
+                <IconButton label="移除音频" className="-ml-1" onClick={unloadAudio}>
                   <CloseIcon size={14} />
                 </IconButton>
               </>
             ) : null}
-            <Button size="sm" variant="ghost" onClick={() => setDialog('lrc')}>
-              <LyricsIcon size={14} /> 导入 LRC
+            <Button size="sm" variant="ghost" className="@max-[800px]:px-2" title="导入 LRC" onClick={() => setDialog('lrc')}>
+              <LyricsIcon size={14} /> <span className="@max-[800px]:hidden">导入 LRC</span>
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setDialog('import')}>
-              <CodeIcon size={14} /> 导入预设
+            <Button size="sm" variant="ghost" className="@max-[800px]:px-2" title="导入预设" onClick={() => setDialog('import')}>
+              <CodeIcon size={14} /> <span className="@max-[800px]:hidden">导入预设</span>
             </Button>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-2">
               <button
                 type="button"
                 onClick={() => setFollow((value) => !value)}
                 aria-pressed={follow}
                 title="播放时跟随播放头（F）"
-                className={`h-8 cursor-pointer rounded-full px-3 text-[13px] ${follow ? 'bg-active text-text' : 'text-faint hover:text-text'}`}
+                className={`mr-1 h-8 shrink-0 cursor-pointer rounded-full px-3 text-[13px] whitespace-nowrap ${follow ? 'bg-active text-text' : 'text-faint hover:text-text'}`}
               >
                 跟随
               </button>
               <IconButton label="缩小 −" onClick={() => setZoom((value) => Math.max(MIN_ZOOM, value / 1.25))}>
                 <ZoomOutIcon />
               </IconButton>
-              <span className="text-faint num w-[72px] text-center text-[12px] whitespace-nowrap">{Math.round(zoom)} px/秒</span>
+              <span className="text-faint num w-[60px] text-center text-[12px] whitespace-nowrap">{Math.round(zoom)} px/秒</span>
               <IconButton label="放大 +" onClick={() => setZoom((value) => Math.min(MAX_ZOOM, value * 1.25))}>
                 <ZoomInIcon />
               </IconButton>
