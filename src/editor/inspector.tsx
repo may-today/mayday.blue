@@ -52,7 +52,7 @@ export const TimeField = ({
           setInvalid(false)
         }
       }}
-      className={`bg-ground num h-9 w-[112px] rounded-[10px] border px-3 font-mono text-[14px] outline-none ${invalid ? 'border-negative' : 'focus:border-accent border-[#2e2e2e]'}`}
+      className={`bg-ground num h-9 w-[112px] rounded-[10px] border px-3 font-mono text-[14px] outline-none ${invalid ? 'border-negative' : 'focus:border-accent border-edge'}`}
     />
   )
 }
@@ -159,7 +159,7 @@ const TextEditor = ({
             event.currentTarget.blur()
           }
         }}
-        className="bg-ground placeholder:text-faint focus:border-accent w-full resize-none rounded-[10px] border border-[#2e2e2e] px-3 py-2 text-[14px] leading-relaxed outline-none"
+        className="bg-ground placeholder:text-faint focus:border-accent w-full resize-none rounded-[10px] border border-edge px-3 py-2 text-[14px] leading-relaxed outline-none"
       />
       <div className="flex items-center justify-between">
         <span className="text-faint num text-[12px]">

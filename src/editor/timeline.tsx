@@ -115,7 +115,7 @@ const Ruler = memo(
           className="absolute bottom-0"
           style={{ left: seconds * pxPerSec }}
         >
-          <div className={isMajor ? 'h-3 w-px bg-[#5a5a5a]' : 'h-1.5 w-px bg-[#333]'} />
+          <div className={isMajor ? 'h-3 w-px bg-control' : 'h-1.5 w-px bg-edge'} />
           {isMajor ? (
             <span className="text-faint num absolute bottom-3.5 left-1 font-mono text-[11px] whitespace-nowrap">
               {rulerLabel(seconds, major)}
@@ -473,7 +473,7 @@ export const Timeline = ({
             return (
               <div
                 key={line.time}
-                className={`absolute inset-y-1.5 truncate rounded-[6px] px-1.5 text-[12px] leading-[32px] ${linked ? 'bg-[#1a1a1a] text-muted' : 'text-faint/60 bg-[#0d0d0d]'}`}
+                className={`absolute inset-y-1.5 truncate rounded-[6px] px-1.5 text-[12px] leading-[32px] ${linked ? 'bg-border text-muted' : 'text-faint/60 bg-well'}`}
                 style={{ left: line.time * pxPerMs, width: Math.max(2, (end - line.time) * pxPerMs - 2) }}
                 title={`${formatTime(line.time)} ${line.text}`}
               >
@@ -498,7 +498,7 @@ export const Timeline = ({
                 style={{ left: point.time * pxPerMs, width: Math.max(width, HANDLE_PX) }}
               >
                 <div
-                  className={`absolute inset-0 overflow-hidden rounded-[4px] ${off ? 'bg-[#141414]' : ''} ${isLast && !off ? 'opacity-40' : ''}`}
+                  className={`absolute inset-0 overflow-hidden rounded-[4px] ${off ? 'bg-off' : ''} ${isLast && !off ? 'opacity-40' : ''}`}
                   style={
                     off
                       ? undefined
@@ -516,7 +516,7 @@ export const Timeline = ({
                   {width > 44 ? (
                     <span
                       className="absolute top-1 left-2.5 text-[11px] font-medium whitespace-nowrap"
-                      style={{ color: off ? '#949494' : inkOn(point.color) }}
+                      style={{ color: off ? 'var(--color-faint)' : inkOn(point.color) }}
                     >
                       {colorLabel(point.color)}
                     </span>
@@ -530,7 +530,7 @@ export const Timeline = ({
                   title={`${formatTime(point.time)} ${colorLabel(point.color)}，拖动改时间`}
                   className={`absolute inset-y-0 -left-[3px] z-10 w-[9px] cursor-ew-resize`}
                 >
-                  <div className={`mx-auto h-full w-[3px] rounded-full ${selected ? 'bg-accent' : 'bg-white/80'}`} />
+                  <div className={`mx-auto h-full w-[3px] rounded-full ${selected ? 'bg-accent' : 'bg-text/80'}`} />
                 </div>
               </div>
             )
@@ -547,7 +547,7 @@ export const Timeline = ({
                 data-text="cue"
                 data-time={cue.time}
                 title={`${formatTime(cue.time)} ${cue.text}`}
-                className={`absolute inset-y-1.5 cursor-grab truncate rounded-[6px] border-l-2 px-1.5 text-[12px] leading-[24px] ${selected ? 'border-accent bg-accent-deep text-text' : 'bg-active text-text border-white/70'}`}
+                className={`absolute inset-y-1.5 cursor-grab truncate rounded-[6px] border-l-2 px-1.5 text-[12px] leading-[24px] ${selected ? 'border-accent bg-accent-deep text-text' : 'bg-active text-text border-text/70'}`}
                 style={{ left: cue.time * pxPerMs, maxWidth: Math.max(14, (end - cue.time) * pxPerMs - 2) }}
               >
                 {cue.text}
@@ -566,7 +566,7 @@ export const Timeline = ({
                 data-text="note"
                 data-time={note.time}
                 title={`${formatTime(note.time)} ${note.text}`}
-                className={`absolute inset-y-1.5 cursor-grab truncate rounded-[6px] border-l-2 border-dashed px-1.5 text-[12px] leading-[20px] ${selected ? 'border-accent bg-accent-deep text-text' : 'text-muted border-[#666] bg-[#161616]'}`}
+                className={`absolute inset-y-1.5 cursor-grab truncate rounded-[6px] border-l-2 border-dashed px-1.5 text-[12px] leading-[20px] ${selected ? 'border-accent bg-accent-deep text-text' : 'text-muted border-faint bg-rule'}`}
                 style={{ left: note.time * pxPerMs, maxWidth: Math.max(14, (end - note.time) * pxPerMs - 2) }}
               >
                 {note.text}

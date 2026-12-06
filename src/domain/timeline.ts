@@ -15,8 +15,8 @@ const colorByName = new Map(allFieldColors.map((color) => [color.name, color]))
 
 export const RAINBOW_CSS =
   'linear-gradient(90deg, #ef4444, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7)'
-/** Off draws as a near-black step above the ground, never as a colour. */
-export const OFF_CSS = '#1c1c1c'
+/** Off draws as a quiet step above the ground (--color-off), never as a colour. */
+export const OFF_CSS = 'var(--color-off)'
 
 /** CSS background for a colour name; unknown names and off draw as off. */
 export const swatchBackground = (name: string): string => {

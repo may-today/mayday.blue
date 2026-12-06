@@ -1,8 +1,9 @@
-// Ruled T-frame: a 220px sidebar and the canvas share the black ground,
-// divided by one 1px rule. The active nav item is its label going white.
+// Ruled T-frame: a 220px sidebar and the canvas share one ground,
+// divided by one 1px rule. The active nav item is its label going to full ink.
 import { Link, useRouteContext, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import logoLight from '../assets/logo-light.png'
 import logo from '../assets/logo.png'
 import { logout } from '../lib/session.functions.ts'
 import { forgetViewer } from '../lib/viewer.ts'
@@ -16,16 +17,19 @@ import {
   StarIcon,
 } from './icons.tsx'
 
-/** The script "Mayday Blue" logo from the mini program, in white for the black ground. */
+/** The script "Mayday Blue" logo from the mini program, in the ground's ink: white on dark, black on light. */
 export const BrandMark = ({ height = 22 }: { height?: number }) => (
-  <img src={logo} alt="Mayday Blue" height={height} style={{ height, width: 'auto' }} />
+  <picture>
+    <source srcSet={logoLight} media="(prefers-color-scheme: light)" />
+    <img src={logo} alt="Mayday Blue" height={height} style={{ height, width: 'auto' }} />
+  </picture>
 )
 
 /** The teleprompter lives on its own site; the nav links out to it. */
 const SCREEN_URL = 'https://screen.mayday.blue'
 
 const navLink =
-  'text-[#bbbbbb] hover:text-text flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors'
+  'text-subtle hover:text-text flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors'
 const navActive = { className: 'text-text bg-active' }
 
 const NavGroup = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -110,7 +114,7 @@ const Sidebar = () => {
   )
 }
 
-const compactLink = 'text-[#bbbbbb] flex h-full items-center'
+const compactLink = 'text-subtle flex h-full items-center'
 const compactActive = { className: 'text-text' }
 
 /** On narrow windows the sidebar folds into a top bar of the same links. */

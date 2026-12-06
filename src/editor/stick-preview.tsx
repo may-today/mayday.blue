@@ -16,7 +16,7 @@ export const StickPreview = ({
   const flash = playing && isFlashColor(color)
   const rainbow = color === 'rai4'
   return (
-    <div className={`relative overflow-hidden rounded-[14px] bg-[#0b0b0b] ${className}`}>
+    <div className={`relative overflow-hidden rounded-[14px] bg-well ${className}`}>
       <style>{`
         @keyframes mb-flash { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0.12 } }
         @keyframes mb-rainbow { from { filter: hue-rotate(0deg) } to { filter: hue-rotate(360deg) } }

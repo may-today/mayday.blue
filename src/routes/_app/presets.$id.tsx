@@ -336,7 +336,7 @@ function ColorOverview({
             <span key={line.time} className="bg-faint absolute top-0 h-2 w-px opacity-60" style={{ left: percent(line.time) }} />
           ))}
         </div>
-        <div className="relative h-16 overflow-hidden rounded-[8px] bg-[#0e0e0e]">
+        <div className="relative h-16 overflow-hidden rounded-[8px] bg-track">
           {spans.map((span) => (
             <span
               key={span.start}
@@ -355,7 +355,7 @@ function ColorOverview({
           {marks.map((ms) => (
             <span
               key={ms}
-              className={`text-faint num absolute top-0 border-[#333] font-mono text-[11px] leading-4 ${
+              className={`text-faint num absolute top-0 border-edge font-mono text-[11px] leading-4 ${
                 // A mark at the very end reads leftwards so it stays inside the card.
                 ms / duration > 0.95 ? '-translate-x-full border-r pr-1' : 'border-l pl-1'
               }`}
@@ -383,7 +383,7 @@ function ColorOverview({
           ) : null}
           {duration > lit ? (
             <li className="text-faint flex items-center gap-2">
-              <span aria-hidden="true" className="size-3 rounded-full border border-[#333] bg-[#0e0e0e]" />
+              <span aria-hidden="true" className="size-3 rounded-full border border-edge bg-track" />
               熄灯 <span className="num">{Math.round(((duration - lit) / duration) * 100)}%</span>
             </li>
           ) : null}

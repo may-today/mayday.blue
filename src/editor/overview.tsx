@@ -56,7 +56,7 @@ export const Overview = ({
         aria-valuemax={totalMs}
         aria-valuenow={transport.time}
         tabIndex={-1}
-        className="relative h-4 flex-1 cursor-pointer rounded-[4px] bg-[#0e0e0e]"
+        className="relative h-4 flex-1 cursor-pointer rounded-[4px] bg-track"
         onPointerDown={(event) => {
           draggingRef.current = true
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -83,7 +83,7 @@ export const Overview = ({
           })}
         </div>
         {cues.map((cue) => (
-          <div key={cue.time} className="absolute -top-1 h-1 w-px bg-white/70" style={{ left: pct(cue.time) }} />
+          <div key={cue.time} className="absolute -top-1 h-1 w-px bg-text/70" style={{ left: pct(cue.time) }} />
         ))}
         <div ref={headRef} className="bg-accent pointer-events-none absolute -inset-y-1 w-[2px] -translate-x-px" />
       </div>

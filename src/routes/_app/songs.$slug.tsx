@@ -60,7 +60,7 @@ const Lyrics = ({ song, tone }: { song: Song; tone: ToneIndex }) => {
       {blocks.map((block) => (
         <div
           key={`${block.lines[0]?.time}-${block.chorus}`}
-          className={`border-l-2 pl-6 max-md:pl-4 ${block.chorus ? 'border-accent text-text' : 'border-transparent text-[#e8e8e8]'}`}
+          className={`border-l-2 pl-6 max-md:pl-4 ${block.chorus ? 'border-accent text-text' : 'border-transparent text-soft'}`}
         >
           {block.lines.map((line, index) => (
             <LyricRow

@@ -233,7 +233,7 @@ export const Editor = (props: EditorProps) => {
               onClick={transport.toggle}
               aria-label={transport.playing ? '暂停' : '播放'}
               title="播放 / 暂停（空格）"
-              className="bg-text text-ground flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-[#e6e6e6]"
+              className="bg-text text-ground flex size-9 cursor-pointer items-center justify-center rounded-full hover:bg-primary-hover"
             >
               {transport.playing ? <PauseIcon /> : <PlayIcon />}
             </button>

@@ -1,5 +1,5 @@
 // Shared controls. Primary is an inverted white pill; everything else is a
-// #222 pill or plain text. The accent never fills a control.
+// bg-active pill or plain text. The accent never fills a control.
 import { useEffect, useRef } from 'react'
 import type {
   ButtonHTMLAttributes,
@@ -11,9 +11,9 @@ import type {
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  danger: 'bg-negative-bg text-negative hover:bg-[#3a2029]',
+  danger: 'bg-negative-bg text-negative hover:bg-negative-hover',
   ghost: 'text-muted hover:text-text hover:bg-active',
-  primary: 'bg-text text-ground hover:bg-[#e6e6e6]',
+  primary: 'bg-text text-ground hover:bg-primary-hover',
   secondary: 'bg-active text-text hover:bg-raised',
 }
 
@@ -84,14 +84,14 @@ export const Pill = ({
 // Text fields are 16px on phones: iOS Safari zooms the page into anything smaller.
 export const TextInput = ({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) => (
   <input
-    className={`bg-surface placeholder:text-faint focus:border-accent h-9 w-full rounded-[10px] border border-[#2e2e2e] px-3 text-[14px] outline-none max-md:text-[16px] ${className}`}
+    className={`bg-surface placeholder:text-faint focus:border-accent h-9 w-full rounded-[10px] border border-edge px-3 text-[14px] outline-none max-md:text-[16px] ${className}`}
     {...props}
   />
 )
 
 export const TextArea = ({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea
-    className={`bg-surface placeholder:text-faint focus:border-accent w-full rounded-[10px] border border-[#2e2e2e] px-3 py-2 text-[14px] leading-relaxed outline-none max-md:text-[16px] ${className}`}
+    className={`bg-surface placeholder:text-faint focus:border-accent w-full rounded-[10px] border border-edge px-3 py-2 text-[14px] leading-relaxed outline-none max-md:text-[16px] ${className}`}
     {...props}
   />
 )
@@ -120,7 +120,7 @@ export interface SegmentOption<T extends string> {
   label: ReactNode
 }
 
-/** A row of choices; the selected one is a #2a2a2a pill with white text. */
+/** A row of choices; the selected one is a bg-raised pill in the text colour. */
 export const Segmented = <T extends string>({
   value,
   options,
@@ -213,7 +213,7 @@ export const Dialog = ({
         }
       }}
       style={{ width }}
-      className="bg-surface text-text m-auto max-w-[calc(100vw-32px)] rounded-[20px] p-0 shadow-[0_24px_64px_rgba(0,0,0,0.6)] backdrop:bg-black/70"
+      className="bg-surface text-text m-auto max-w-[calc(100vw-32px)] rounded-[20px] p-0 shadow-dialog backdrop:bg-scrim"
     >
       {open ? (
         <div className="p-6">
@@ -234,7 +234,7 @@ export const Dialog = ({
 
 /** One-line message for an empty or failed block, inside the block's frame. */
 export const EmptyBlock = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
-  <div className="text-muted flex min-h-[120px] flex-col items-center justify-center gap-3 rounded-[14px] border border-dashed border-[#2e2e2e] px-6 py-8 text-center text-[14px]">
+  <div className="text-muted flex min-h-[120px] flex-col items-center justify-center gap-3 rounded-[14px] border border-dashed border-edge px-6 py-8 text-center text-[14px]">
     <p>{children}</p>
     {action}
   </div>

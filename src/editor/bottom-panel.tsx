@@ -65,7 +65,7 @@ const EntryList = memo(
                 key={`${entry.kind}-${entry.time}-${index}`}
                 ref={index === currentIndex ? currentRef : undefined}
                 onClick={() => onPick(entry)}
-                className={`border-rule h-9 cursor-pointer border-b ${selected ? 'bg-active' : 'hover:bg-[#0c0c0c]'}`}
+                className={`border-rule h-9 cursor-pointer border-b ${selected ? 'bg-active' : 'hover:bg-well'}`}
               >
                 <td className="num relative pl-6 font-mono">
                   {index === currentIndex ? (

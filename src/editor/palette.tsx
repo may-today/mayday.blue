@@ -61,11 +61,12 @@ const Swatch = ({
       className="group relative flex cursor-pointer flex-col items-center gap-1"
     >
       <span
-        className={`block h-8 w-full rounded-[8px] transition-transform group-hover:scale-[1.06] ${selected ? 'ring-accent ring-2 ring-offset-2 ring-offset-[#111]' : ''}`}
+        className={`block h-8 w-full rounded-[8px] transition-transform group-hover:scale-[1.06] ${selected ? 'ring-accent ring-2 ring-offset-2 ring-offset-surface' : ''}`}
         style={{
           background: swatchBackground(name),
           ...(flash ? { backgroundImage: FLASH_STRIPES } : {}),
-          ...(name === 'off4' ? { boxShadow: 'inset 0 0 0 1px #3a3a3a' } : {}),
+          // Off and white would vanish into the panel without an outline in one of the themes.
+          ...(name === 'off4' || name === 'whi4' ? { boxShadow: 'inset 0 0 0 1px var(--color-control)' } : {}),
         }}
       />
       {showKey && key ? <span className="text-faint num text-[11px] leading-none">{key}</span> : null}

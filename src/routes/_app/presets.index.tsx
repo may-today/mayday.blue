@@ -295,7 +295,7 @@ function PresetsPage() {
         <Link
           to="/edit/new"
           search={{}}
-          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6] max-md:hidden"
+          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-primary-hover max-md:hidden"
           title="新建预设（N）"
         >
           <PlusIcon /> 新建预设
@@ -441,7 +441,7 @@ function PresetRow({
             to="/songs/$slug"
             params={{ slug: preset.song }}
             onClick={stop}
-            className="block truncate text-[15px] text-[#dddddd] hover:text-text hover:underline"
+            className="block truncate text-[15px] text-soft hover:text-text hover:underline"
           >
             {songTitle}
           </Link>
@@ -581,7 +581,7 @@ function EmptyState({ tab, filtering, onClear }: { tab: Tab; filtering: boolean;
         <Link
           to="/edit/new"
           search={{}}
-          className="bg-text text-ground inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium hover:bg-[#e6e6e6]"
+          className="bg-text text-ground inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium hover:bg-primary-hover"
         >
           <PlusIcon /> 新建
         </Link>

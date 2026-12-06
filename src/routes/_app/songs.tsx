@@ -70,7 +70,7 @@ const SongRow = ({ song, current, children }: { song: { slug: string }; current:
     params={{ slug: song.slug }}
     data-song-row={song.slug}
     aria-current={current ? 'page' : undefined}
-    className={`flex scroll-mt-12 scroll-mb-4 rounded-[10px] px-3 transition-colors ${current ? 'bg-active text-text' : 'text-[#d6d6d6] hover:bg-[#161616] hover:text-text'}`}
+    className={`flex scroll-mt-12 scroll-mb-4 rounded-[10px] px-3 transition-colors ${current ? 'bg-active text-text' : 'text-soft hover:bg-rule hover:text-text'}`}
   >
     {children}
   </Link>
