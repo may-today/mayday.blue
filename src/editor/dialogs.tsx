@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import type { SongSummary } from '../domain/song.ts'
 import { formatSongLength } from '../domain/song.ts'
@@ -8,7 +8,12 @@ import {
   MAX_NICKNAME_LENGTH,
   MAX_SUB_NAME_LENGTH,
 } from '../lib/types.ts'
-import { Button, Dialog, Field, Kbd, TextArea, TextInput, Toggle } from '../components/ui.tsx'
+import { Button, Dialog, Field, Kbd, Segmented, TextArea, TextInput, Toggle } from '../components/ui.tsx'
+import type { TextKind } from '../domain/editor.ts'
+import { formatTime } from '../domain/mbp.ts'
+import type { TimedLine } from '../domain/timeline.ts'
+import { parseLrc } from './lrc.ts'
+import type { LrcImportOptions } from './lrc.ts'
 import type { EditorMeta } from './meta.ts'
 
 export const MetaDialog = ({
@@ -227,3 +232,137 @@ export const ShortcutsDialog = ({ open, onClose }: { open: boolean; onClose: () 
     </ul>
   </Dialog>
 )
+
+const PREVIEW_LINES = 5
+
+/** Pick or paste an LRC file and write its lines into the timeline as text. */
+export const LrcImportDialog = ({
+  open,
+  hasCues,
+  onClose,
+  onImport,
+}: {
+  open: boolean
+  hasCues: boolean
+  onClose: () => void
+  onImport: (lines: readonly TimedLine[], options: LrcImportOptions) => void
+}) => {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [source, setSource] = useState('')
+  const [fileName, setFileName] = useState<string>()
+  const [kind, setKind] = useState<TextKind>('cue')
+  const [replace, setReplace] = useState(false)
+  const [offset, setOffset] = useState('0')
+  useEffect(() => {
+    if (open) {
+      setSource('')
+      setFileName(undefined)
+      setOffset('0')
+    }
+  }, [open])
+  const lines = useMemo(() => parseLrc(source), [source])
+  const offsetSeconds = Number(offset)
+  const offsetValid = offset.trim() !== '' && Number.isFinite(offsetSeconds)
+  const offsetMs = offsetValid ? Math.round(offsetSeconds * 10) * 100 : 0
+  return (
+    <Dialog open={open} onClose={onClose} title="导入 LRC 歌词" width={560}>
+      <div className="flex flex-col gap-4">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".lrc,.txt,text/plain"
+          className="hidden"
+          onChange={async (event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) {
+              setFileName(file.name)
+              setSource(await file.text())
+            }
+          }}
+        />
+        <div className="flex items-center gap-3">
+          <Button size="sm" onClick={() => fileRef.current?.click()}>
+            选择 .lrc 文件
+          </Button>
+          <span className="text-faint min-w-0 truncate text-[13px]">{fileName ?? '或者把 LRC 文本粘贴到下面'}</span>
+        </div>
+        <TextArea
+          aria-label="LRC 文本"
+          rows={6}
+          spellCheck={false}
+          placeholder={'[00:12.34]我和我最后的倔强\n[00:17.80]握紧双手绝对不放'}
+          value={source}
+          onChange={(event) => {
+            setSource(event.target.value)
+            setFileName(undefined)
+          }}
+          className="font-mono text-[13px]"
+        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Segmented
+            label="导入为"
+            value={kind}
+            onChange={setKind}
+            options={[
+              { label: '时间轴文字', value: 'cue' },
+              { label: '注释', value: 'note' },
+            ]}
+          />
+          <label className="flex items-center gap-2 text-[13px] whitespace-nowrap">
+            <span className="text-faint">整体偏移</span>
+            <span className="w-[72px]">
+              <TextInput
+                aria-label="整体偏移秒数"
+                inputMode="decimal"
+                value={offset}
+                onChange={(event) => setOffset(event.target.value)}
+                className={`num font-mono ${offsetValid ? '' : 'border-negative'}`}
+              />
+            </span>
+            <span className="text-faint">秒</span>
+          </label>
+          <span className="flex items-center gap-2 text-[13px] whitespace-nowrap">
+            <Toggle checked={replace} onChange={setReplace} label="替换已有文字" />
+            <span className="text-faint">替换已有{kind === 'cue' ? '时间轴文字' : '注释'}</span>
+          </span>
+        </div>
+        <div className="bg-ground rounded-[14px] px-4 py-3 text-[13px]">
+          {lines.length === 0 ? (
+            <p className="text-faint">{source.trim() ? '没有找到带时间的歌词行，LRC 每行应以 [分:秒.百分秒] 开头。' : '还没有内容。'}</p>
+          ) : (
+            <>
+              <p className="text-muted mb-2">
+                共 {lines.length} 句，时间对齐到 0.1 秒{offsetMs ? `，整体${offsetMs > 0 ? '推后' : '提前'} ${Math.abs(offsetMs) / 1000} 秒` : ''}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {lines.slice(0, PREVIEW_LINES).map((line, index) => (
+                  <li key={`${line.time}-${index}`} className="flex gap-3">
+                    <span className="text-faint num font-mono">{formatTime(Math.max(0, Math.round((line.time + offsetMs) / 100) * 100))}</span>
+                    <span className="truncate">{line.text}</span>
+                  </li>
+                ))}
+                {lines.length > PREVIEW_LINES ? <li className="text-faint">…</li> : null}
+              </ul>
+            </>
+          )}
+        </div>
+        {kind === 'cue' && hasCues && !replace ? (
+          <p className="text-faint text-[12px]">同一时刻已有时间轴文字的，会被歌词覆盖。</p>
+        ) : null}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            取消
+          </Button>
+          <Button
+            variant="primary"
+            disabled={lines.length === 0 || !offsetValid}
+            onClick={() => onImport(lines, { kind, offsetMs, replace })}
+          >
+            导入 {lines.length > 0 ? `${lines.length} 句` : ''}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}

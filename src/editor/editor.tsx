@@ -14,6 +14,7 @@ import {
   RedoIcon,
   SkipBackIcon,
   CloseIcon,
+  LyricsIcon,
   UndoIcon,
   UploadIcon,
   ZoomInIcon,
@@ -45,6 +46,7 @@ import {
 import type { Entry, ParseIssue, PresetDocument } from '../domain/mbp.ts'
 import type { Song, SongSummary } from '../domain/song.ts'
 import { lineIndexAt, lyricCues, presetLines, songLyricLines } from '../domain/timeline.ts'
+import type { TimedLine } from '../domain/timeline.ts'
 import { createPreset, setAuthorName, updatePreset } from '../lib/preset.functions.ts'
 import { getSong } from '../lib/song.functions.ts'
 import type { Viewer } from '../lib/types.ts'
@@ -54,8 +56,10 @@ import { audioKey, readStoredAudio, removeStoredAudio, storeAudio } from './audi
 import type { LoadedAudio } from './audio.ts'
 import { BottomPanel } from './bottom-panel.tsx'
 import type { BottomTab } from './bottom-panel.tsx'
-import { AuthorNameDialog, MetaDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
+import { AuthorNameDialog, LrcImportDialog, MetaDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
 import { clearDraft, readDraft, writeDraft } from './draft.ts'
+import { importLrc } from './lrc.ts'
+import type { LrcImportOptions } from './lrc.ts'
 import type { Draft } from './draft.ts'
 import { Inspector } from './inspector.tsx'
 import { sameMeta } from './meta.ts'
@@ -116,7 +120,7 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
   const [serverIssues, setServerIssues] = useState<ParseIssue[]>([])
   const [status, setStatus] = useState<{ text: string; tone: 'neutral' | 'negative' } | null>(null)
   const [saving, setSaving] = useState(false)
-  const [dialog, setDialog] = useState<'meta' | 'song' | 'author' | 'keys' | null>(null)
+  const [dialog, setDialog] = useState<'meta' | 'song' | 'author' | 'keys' | 'lrc' | null>(null)
   const [audio, setAudio] = useState<LoadedAudio>()
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
   const [draft, setDraft] = useState<Draft>()
@@ -436,6 +440,13 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
     void removeStoredAudio(storeKey).catch(() => undefined)
   }
 
+  const applyLrc = (lines: readonly TimedLine[], options: LrcImportOptions) => {
+    const result = importLrc(doc, lines, options)
+    commit(result.document)
+    setDialog(null)
+    flash(`已导入 ${result.count} 句${options.kind === 'cue' ? '时间轴文字' : '注释'}`)
+  }
+
   const keyHandler = (event: KeyboardEvent) => {
     const mod = event.metaKey || event.ctrlKey
     // Saving works from anywhere, also while typing in the source view.
@@ -739,6 +750,9 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
             ) : (
               <span className="text-faint text-[12px] max-[1400px]:hidden">对着本地音乐编排，文件不会上传</span>
             )}
+            <Button size="sm" variant="ghost" onClick={() => setDialog('lrc')}>
+              <LyricsIcon size={14} /> 导入 LRC
+            </Button>
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"
@@ -850,6 +864,12 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
         }}
       />
       <ShortcutsDialog open={dialog === 'keys'} onClose={() => setDialog(null)} />
+      <LrcImportDialog
+        open={dialog === 'lrc'}
+        hasCues={textCues(doc).length > 0}
+        onClose={() => setDialog(null)}
+        onImport={applyLrc}
+      />
     </div>
   )
 }
