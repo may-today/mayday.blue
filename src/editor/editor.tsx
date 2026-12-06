@@ -41,7 +41,7 @@ const EditorScreenNotice = ({ id }: { id: string | undefined }) => {
   }
   return (
     <div className="bg-ground fixed inset-0 z-40 hidden flex-col items-center justify-center gap-6 px-8 text-center max-md:flex">
-      <BrandMark size={32} />
+      <BrandMark height={36} />
       <div>
         <h1 className="text-[20px] font-semibold">请在电脑上编辑预设</h1>
         <p className="text-muted mt-3 text-[14px] leading-relaxed">
@@ -151,7 +151,7 @@ export const Editor = (props: EditorProps) => {
         >
           <BackIcon />
         </Link>
-        <BrandMark size={20} />
+        <BrandMark height={18} />
         <button
           type="button"
           onClick={() => setDialog('meta')}

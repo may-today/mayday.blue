@@ -3,6 +3,7 @@
 import { Link, useRouteContext, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import logo from '../assets/logo.png'
 import { logout } from '../lib/session.functions.ts'
 import { forgetViewer } from '../lib/viewer.ts'
 import {
@@ -14,12 +15,9 @@ import {
   StarIcon,
 } from './icons.tsx'
 
-/** The Mayday Blue mark: a lightstick lit in Mayday Blue. */
-export const BrandMark = ({ size = 22 }: { size?: number }) => (
-  <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24">
-    <rect x="9" y="2" width="6" height="13" rx="3" fill="#4cb3f0" />
-    <rect x="10" y="15.5" width="4" height="6.5" rx="1.2" fill="#b4b4b4" />
-  </svg>
+/** The script "Mayday Blue" logo from the mini program, in white for the black ground. */
+export const BrandMark = ({ height = 22 }: { height?: number }) => (
+  <img src={logo} alt="Mayday Blue" height={height} style={{ height, width: 'auto' }} />
 )
 
 const navLink =
@@ -46,9 +44,8 @@ const Sidebar = () => {
 
   return (
     <aside className="border-border sticky top-0 flex h-dvh w-[220px] shrink-0 flex-col border-r px-3 pt-4 pb-3 max-[900px]:hidden">
-      <Link to="/songs" className="mb-7 flex items-center gap-2 px-2.5 py-1">
-        <BrandMark />
-        <span className="text-[16px] font-semibold tracking-tight">Mayday Blue</span>
+      <Link to="/songs" className="mb-7 flex items-center px-2.5 py-1">
+        <BrandMark height={28} />
       </Link>
 
       <nav className="flex-1">
@@ -120,8 +117,8 @@ const CompactNav = () => {
   const { viewer } = useRouteContext({ from: '__root__' })
   return (
     <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex">
-      <Link to="/songs" aria-label="Mayday Blue" className="flex h-full items-center">
-        <BrandMark size={20} />
+      <Link to="/songs" className="flex h-full shrink-0 items-center">
+        <BrandMark height={20} />
       </Link>
       <Link to="/songs" className={compactLink} activeProps={compactActive}>
         歌曲
