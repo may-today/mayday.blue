@@ -2,7 +2,10 @@
 
 Mayday Blue 网页版，基于 TanStack Start（React 19 + Vite 8 + Tailwind v4）。
 
-当前是 demo 阶段：只打通了微信扫码登录，以及查看「我的预设」。数据和账号都和小程序共用同一个 CloudBase 环境。
+和小程序对标的网页版，为大屏优化：歌词浏览和舞台模式、预设管理（我的预设、收藏、发现）、预设播放器，以及多轨时间线预设编辑器。数据和账号都和小程序共用同一个 CloudBase 环境。
+
+- 歌单、专辑和标题字体读取小程序同一个 CloudBase 公开桶 `assets`。网关不允许浏览器跨域读取，所以由网页服务端读取并缓存 10 分钟，字体经 `/fonts/*` 转发。
+- 编辑器可以载入本地音频对着波形编排，文件只在浏览器里解码播放，不会上传。浏览器无法连接荧光棒，播放器只是预览。
 
 ## 本地开发
 
@@ -37,6 +40,12 @@ bun run deploy     # vite build，再 wrangler deploy
 
 ## 目录
 
-- `src/routes`：页面。`/` 首页、`/login` 扫码登录、`/presets` 我的预设、`/presets/$id` 预设详情。
+- `src/routes`：页面。
+  - `/songs`、`/songs/$slug`：歌词浏览，含注音切换和全屏舞台模式。
+  - `/presets?tab=mine|favorites|discover`：预设管理；`/presets/$id`：预设播放器。
+  - `/edit/new`（`?song=` 从歌曲开始，`?from=` 复制已有预设）、`/edit/$id`：预设编辑器，全屏，不带侧边栏。
+  - `/login`：扫码登录。`_app` 是带侧边栏的布局。
+- `src/domain`：和小程序共用的预设格式（MBP 1）、编辑操作和场控颜色表，复制自 mayday.blue-mp，改动时两边要同步。
+- `src/editor`：编辑器的时间线、调色盘、检查器、源码面板、撤销历史、草稿和音频波形。
 - `src/lib/*.functions.ts`：server functions，浏览器通过 RPC 调用。
-- `src/server/*.server.ts`：只在服务端运行，包括 CloudBase 调用、cookie 读写和 mock。
+- `src/server/*.server.ts`：只在服务端运行，包括 CloudBase 调用、公开桶读取、cookie 读写和 mock。
