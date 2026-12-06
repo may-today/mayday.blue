@@ -47,6 +47,7 @@ import { lineIndexAt, lyricCues, presetLines, songLyricLines } from '../domain/t
 import { createPreset, setAuthorName, updatePreset } from '../lib/preset.functions.ts'
 import { getSong } from '../lib/song.functions.ts'
 import type { Viewer } from '../lib/types.ts'
+import { forgetViewer } from '../lib/viewer.ts'
 import { loadAudioFile } from './audio.ts'
 import type { LoadedAudio } from './audio.ts'
 import { BottomPanel } from './bottom-panel.tsx'
@@ -797,6 +798,7 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
           await setAuthorName({ data: name })
           setAuthor(name)
           setDialog(null)
+          forgetViewer()
           await router.invalidate()
           flash('署名已保存，再按一次保存')
         }}

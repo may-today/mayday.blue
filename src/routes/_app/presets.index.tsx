@@ -27,6 +27,7 @@ import {
 import { listSongIndex } from '../../lib/song.functions.ts'
 import { MAX_NICKNAME_LENGTH } from '../../lib/types.ts'
 import type { PresetSummary } from '../../lib/types.ts'
+import { forgetViewer } from '../../lib/viewer.ts'
 
 type Tab = 'mine' | 'favorites' | 'discover'
 type Sort = 'created' | 'updated' | 'name' | 'duration'
@@ -545,6 +546,7 @@ function AuthorNameNotice() {
     setError(null)
     try {
       await setAuthorName({ data: name })
+      forgetViewer()
       await router.invalidate()
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '署名保存失败')

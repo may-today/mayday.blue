@@ -4,6 +4,7 @@ import { Link, useRouteContext, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { logout } from '../lib/session.functions.ts'
+import { forgetViewer } from '../lib/viewer.ts'
 import {
   CompassIcon,
   LogoutIcon,
@@ -38,6 +39,7 @@ const Sidebar = () => {
 
   const signOut = async () => {
     await logout()
+    forgetViewer()
     await router.invalidate()
     await router.navigate({ to: '/songs' })
   }

@@ -91,3 +91,34 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The navigation bar in __root.tsx: hidden for 150ms, then sweeps left to right. */
+.nav-progress {
+  animation: nav-progress-in 0s 150ms both;
+}
+
+.nav-progress > div {
+  animation: nav-progress-sweep 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress > div {
+    animation: none;
+    width: 100%;
+  }
+}
+
+@keyframes nav-progress-in {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes nav-progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

@@ -2,6 +2,7 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 
 import { confirmMockLogin, pollLogin, startLogin } from '../../lib/session.functions.ts'
+import { forgetViewer } from '../../lib/viewer.ts'
 
 const POLL_INTERVAL_MS = 2000
 const POLL_TIMEOUT_MS = 2 * 60 * 1000
@@ -95,6 +96,7 @@ const LoginPage = () => {
         clearInterval(timer)
         clearTimeout(timeout)
         if (result.status === 'confirmed') {
+          forgetViewer()
           await router.invalidate()
           await router.navigate({ search: { tab: 'mine' }, to: '/presets' })
           return

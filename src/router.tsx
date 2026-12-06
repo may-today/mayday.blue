@@ -6,7 +6,6 @@ export const getRouter = () =>
   createTanStackRouter({
     context: { viewer: null },
     defaultPreload: 'intent',
-    defaultPreloadStaleTime: 0,
     routeTree,
     scrollRestoration: true,
   })
