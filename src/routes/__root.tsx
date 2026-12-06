@@ -1,7 +1,6 @@
 import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
-import { SiteHeader } from '../components/site-header.tsx'
 import { getViewer } from '../lib/session.functions.ts'
 import type { Viewer } from '../lib/types.ts'
 import appCss from '../styles.css?url'
@@ -16,7 +15,6 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
       <HeadContent />
     </head>
     <body className="font-sans">
-      <SiteHeader />
       {children}
       <Scripts />
     </body>
@@ -29,10 +27,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [
       { href: appCss, rel: 'stylesheet' },
       { href: '/favicon.ico', rel: 'icon' },
+      { as: 'font', crossOrigin: 'anonymous', href: '/fonts/mayday-display.woff', rel: 'preload', type: 'font/woff' },
     ],
     meta: [
       { charSet: 'utf-8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
+      { content: '#000000', name: 'theme-color' },
       { title: 'Mayday Blue' },
     ],
   }),
