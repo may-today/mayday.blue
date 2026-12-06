@@ -7,7 +7,6 @@ import { BackIcon, CheckIcon, CopyIcon } from '../../components/icons.tsx'
 import { Strip } from '../../components/strip.tsx'
 import { Button, EmptyBlock, Segmented } from '../../components/ui.tsx'
 import {
-  formatSongLength,
   getLineText,
   getLyricText,
   getToneOptions,
@@ -215,7 +214,6 @@ const SongPage = () => {
     ['年份', meta.year ? String(meta.year) : ''],
     ['作词', meta.lyricist ?? ''],
     ['作曲', meta.composer ?? ''],
-    ['时长', formatSongLength(meta.length)],
   ]
   const hasLyrics = song.detail.some((line) => line.text.trim())
 
@@ -256,7 +254,7 @@ const SongPage = () => {
                 .map(([label, value]) => (
                   <div key={label} className="flex gap-1.5">
                     <dt className="text-faint">{label}</dt>
-                    <dd className={`text-muted ${label === '年份' || label === '时长' ? 'num' : ''}`}>
+                    <dd className={`text-muted ${label === '年份' ? 'num' : ''}`}>
                       {value}
                     </dd>
                   </div>

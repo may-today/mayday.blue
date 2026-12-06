@@ -12,7 +12,6 @@ import {
   ExternalIcon,
   LogoutIcon,
   LyricsIcon,
-  PlusIcon,
   PresetIcon,
   StarIcon,
 } from './icons.tsx'
@@ -76,12 +75,6 @@ const Sidebar = () => {
             <CompassIcon /> 发现
           </Link>
         </NavGroup>
-        <Link
-          to="/edit/new"
-          className="bg-text text-ground mt-6 flex h-9 items-center justify-center gap-1.5 rounded-full text-[14px] font-medium hover:bg-[#e6e6e6]"
-        >
-          <PlusIcon /> 新建预设
-        </Link>
       </nav>
 
       {viewer ? (
@@ -144,10 +137,6 @@ const CompactNav = () => {
         提词器
       </a>
       <div className="ml-auto flex h-full items-center gap-4">
-        {/* The editor needs a bigger screen than a phone; see EditorScreenNotice. */}
-        <Link to="/edit/new" className={`${compactLink} max-md:hidden`}>
-          新建
-        </Link>
         {viewer ? null : (
           <Link to="/login" className="bg-active flex h-8 items-center rounded-full px-3 text-[13px] font-medium">
             登录

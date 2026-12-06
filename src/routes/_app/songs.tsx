@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 
 import { SearchIcon } from '../../components/icons.tsx'
 import { Kbd, Segmented } from '../../components/ui.tsx'
-import { formatSongLength, groupByIndex, groupByYear } from '../../domain/song.ts'
+import { groupByIndex, groupByYear } from '../../domain/song.ts'
 import type { Album, LyricMatch, SongGroup, SongSummary, YearOrder } from '../../domain/song.ts'
 import { listAlbums, listSongIndex, searchSongs } from '../../lib/song.functions.ts'
 
@@ -81,7 +81,6 @@ const TrackRow = ({ song, current, note }: { song: SongSummary; current: boolean
     <span className="flex h-9 min-w-0 flex-1 items-center gap-3 max-md:h-11">
       <span className="min-w-0 truncate text-[15px]">{song.title}</span>
       {note ? <span className="text-faint min-w-0 truncate text-[12px]">{note}</span> : null}
-      <span className="num text-faint ml-auto text-[12px]">{formatSongLength(song.meta.length)}</span>
     </span>
   </SongRow>
 )
@@ -218,7 +217,6 @@ const SongsLayout = () => {
       ?.scrollIntoView({ block: 'nearest' })
   }, [slug, needle])
 
-  const songCount = songs.length
   const showRail = !needle && mode === 'index'
 
   const changeMode = (next: BrowseMode) => {
@@ -244,7 +242,7 @@ const SongsLayout = () => {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={`搜索 ${songCount} 首歌的歌名或歌词`}
+              placeholder="搜索歌名或歌词"
               autoComplete="off"
               spellCheck={false}
               className="bg-surface placeholder:text-faint h-9 w-full rounded-full pr-10 pl-9 focus-visible:outline-offset-0 text-[14px] outline-none max-md:text-[16px] [&::-webkit-search-cancel-button]:hidden"
