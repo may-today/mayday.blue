@@ -9,104 +9,275 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as PresetsIndexRouteImport } from './routes/presets/index'
-import { Route as PresetsIdRouteImport } from './routes/presets/$id'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppLoginRouteImport } from './routes/_app/login'
+import { Route as AppSongsRouteImport } from './routes/_app/songs'
+import { Route as EditIdRouteImport } from './routes/edit.$id'
+import { Route as EditNewRouteImport } from './routes/edit.new'
+import { Route as FontsNameRouteImport } from './routes/fonts.$name'
+import { Route as AppPresetsIndexRouteImport } from './routes/_app/presets.index'
+import { Route as AppPresetsIdRouteImport } from './routes/_app/presets.$id'
+import { Route as AppSongsIndexRouteImport } from './routes/_app/songs.index'
+import { Route as AppSongsSlugRouteImport } from './routes/_app/songs.$slug'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const AppLoginRoute = AppLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSongsRoute = AppSongsRouteImport.update({
+  id: '/songs',
+  path: '/songs',
+  getParentRoute: () => AppRoute,
+} as any)
+const EditIdRoute = EditIdRouteImport.update({
+  id: '/edit/$id',
+  path: '/edit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PresetsIndexRoute = PresetsIndexRouteImport.update({
+const EditNewRoute = EditNewRouteImport.update({
+  id: '/edit/new',
+  path: '/edit/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FontsNameRoute = FontsNameRouteImport.update({
+  id: '/fonts/$name',
+  path: '/fonts/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppPresetsIndexRoute = AppPresetsIndexRouteImport.update({
   id: '/presets/',
   path: '/presets/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const PresetsIdRoute = PresetsIdRouteImport.update({
+const AppPresetsIdRoute = AppPresetsIdRouteImport.update({
   id: '/presets/$id',
   path: '/presets/$id',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSongsIndexRoute = AppSongsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSongsRoute,
+} as any)
+const AppSongsSlugRoute = AppSongsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AppSongsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/presets/$id': typeof PresetsIdRoute
-  '/presets/': typeof PresetsIndexRoute
+  '/': typeof AppIndexRoute
+  '/login': typeof AppLoginRoute
+  '/songs': typeof AppSongsRouteWithChildren
+  '/edit/$id': typeof EditIdRoute
+  '/edit/new': typeof EditNewRoute
+  '/fonts/$name': typeof FontsNameRoute
+  '/presets/$id': typeof AppPresetsIdRoute
+  '/songs/$slug': typeof AppSongsSlugRoute
+  '/presets/': typeof AppPresetsIndexRoute
+  '/songs/': typeof AppSongsIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/presets/$id': typeof PresetsIdRoute
-  '/presets': typeof PresetsIndexRoute
+  '/login': typeof AppLoginRoute
+  '/edit/$id': typeof EditIdRoute
+  '/edit/new': typeof EditNewRoute
+  '/fonts/$name': typeof FontsNameRoute
+  '/': typeof AppIndexRoute
+  '/presets/$id': typeof AppPresetsIdRoute
+  '/songs/$slug': typeof AppSongsSlugRoute
+  '/presets': typeof AppPresetsIndexRoute
+  '/songs': typeof AppSongsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/presets/$id': typeof PresetsIdRoute
-  '/presets/': typeof PresetsIndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/login': typeof AppLoginRoute
+  '/_app/songs': typeof AppSongsRouteWithChildren
+  '/edit/$id': typeof EditIdRoute
+  '/edit/new': typeof EditNewRoute
+  '/fonts/$name': typeof FontsNameRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/presets/$id': typeof AppPresetsIdRoute
+  '/_app/songs/$slug': typeof AppSongsSlugRoute
+  '/_app/presets/': typeof AppPresetsIndexRoute
+  '/_app/songs/': typeof AppSongsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/presets/$id' | '/presets/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/songs'
+    | '/edit/$id'
+    | '/edit/new'
+    | '/fonts/$name'
+    | '/presets/$id'
+    | '/songs/$slug'
+    | '/presets/'
+    | '/songs/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/presets/$id' | '/presets'
-  id: '__root__' | '/' | '/login' | '/presets/$id' | '/presets/'
+  to:
+    | '/login'
+    | '/edit/$id'
+    | '/edit/new'
+    | '/fonts/$name'
+    | '/'
+    | '/presets/$id'
+    | '/songs/$slug'
+    | '/presets'
+    | '/songs'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/login'
+    | '/_app/songs'
+    | '/edit/$id'
+    | '/edit/new'
+    | '/fonts/$name'
+    | '/_app/'
+    | '/_app/presets/$id'
+    | '/_app/songs/$slug'
+    | '/_app/presets/'
+    | '/_app/songs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  LoginRoute: typeof LoginRoute
-  PresetsIdRoute: typeof PresetsIdRoute
-  PresetsIndexRoute: typeof PresetsIndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  EditIdRoute: typeof EditIdRoute
+  EditNewRoute: typeof EditNewRoute
+  FontsNameRoute: typeof FontsNameRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/login': {
-      id: '/login'
+    '/_app/login': {
+      id: '/_app/login'
       path: '/login'
       fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+      preLoaderRoute: typeof AppLoginRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/songs': {
+      id: '/_app/songs'
+      path: '/songs'
+      fullPath: '/songs'
+      preLoaderRoute: typeof AppSongsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/edit/$id': {
+      id: '/edit/$id'
+      path: '/edit/$id'
+      fullPath: '/edit/$id'
+      preLoaderRoute: typeof EditIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/presets/': {
-      id: '/presets/'
+    '/edit/new': {
+      id: '/edit/new'
+      path: '/edit/new'
+      fullPath: '/edit/new'
+      preLoaderRoute: typeof EditNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fonts/$name': {
+      id: '/fonts/$name'
+      path: '/fonts/$name'
+      fullPath: '/fonts/$name'
+      preLoaderRoute: typeof FontsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/presets/': {
+      id: '/_app/presets/'
       path: '/presets'
       fullPath: '/presets/'
-      preLoaderRoute: typeof PresetsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppPresetsIndexRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/presets/$id': {
-      id: '/presets/$id'
+    '/_app/presets/$id': {
+      id: '/_app/presets/$id'
       path: '/presets/$id'
       fullPath: '/presets/$id'
-      preLoaderRoute: typeof PresetsIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppPresetsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/songs/': {
+      id: '/_app/songs/'
+      path: '/'
+      fullPath: '/songs/'
+      preLoaderRoute: typeof AppSongsIndexRouteImport
+      parentRoute: typeof AppSongsRoute
+    }
+    '/_app/songs/$slug': {
+      id: '/_app/songs/$slug'
+      path: '/$slug'
+      fullPath: '/songs/$slug'
+      preLoaderRoute: typeof AppSongsSlugRouteImport
+      parentRoute: typeof AppSongsRoute
     }
   }
 }
 
+interface AppSongsRouteChildren {
+  AppSongsSlugRoute: typeof AppSongsSlugRoute
+  AppSongsIndexRoute: typeof AppSongsIndexRoute
+}
+
+const AppSongsRouteChildren: AppSongsRouteChildren = {
+  AppSongsSlugRoute: AppSongsSlugRoute,
+  AppSongsIndexRoute: AppSongsIndexRoute,
+}
+
+const AppSongsRouteWithChildren = AppSongsRoute._addFileChildren(
+  AppSongsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppLoginRoute: typeof AppLoginRoute
+  AppSongsRoute: typeof AppSongsRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppPresetsIdRoute: typeof AppPresetsIdRoute
+  AppPresetsIndexRoute: typeof AppPresetsIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppLoginRoute: AppLoginRoute,
+  AppSongsRoute: AppSongsRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppPresetsIdRoute: AppPresetsIdRoute,
+  AppPresetsIndexRoute: AppPresetsIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  LoginRoute: LoginRoute,
-  PresetsIdRoute: PresetsIdRoute,
-  PresetsIndexRoute: PresetsIndexRoute,
+  AppRoute: AppRouteWithChildren,
+  EditIdRoute: EditIdRoute,
+  EditNewRoute: EditNewRoute,
+  FontsNameRoute: FontsNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
