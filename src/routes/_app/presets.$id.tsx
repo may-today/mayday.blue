@@ -207,7 +207,7 @@ function PresetDetail() {
             <dl className="mt-5 grid grid-cols-[72px_1fr] gap-x-3 gap-y-2.5 text-[14px]">
               <Meta label="歌曲">
                 {preset.song ? (
-                  <Link to="/songs/$slug" params={{ slug: preset.song }} className="font-display text-[15px] hover:underline">
+                  <Link to="/songs/$slug" params={{ slug: preset.song }} className="text-[15px] hover:underline">
                     {song?.title ?? preset.song}
                   </Link>
                 ) : (
@@ -274,10 +274,6 @@ function PresetDetail() {
               ) : null}
             </div>
           </section>
-
-          <p className="text-faint px-2 text-[13px] leading-relaxed">
-            网页只展示预设内容。浏览器无法连接荧光棒，要跟着现场播放，请在小程序里搜索这个预设的 ID。
-          </p>
         </aside>
       </div>
 

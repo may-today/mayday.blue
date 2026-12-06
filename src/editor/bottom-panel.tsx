@@ -38,7 +38,7 @@ const EntryList = memo(
     if (doc.entries.length === 0) {
       return (
         <p className="text-faint px-6 py-8 text-[14px]">
-          还没有内容。选一个颜色，按 B 或双击颜色轨道开始。
+          还没有内容
         </p>
       )
     }

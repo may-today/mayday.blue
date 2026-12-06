@@ -33,20 +33,11 @@
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
-  --font-display:
-    'Mayday Display', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
   --font-mono:
     'Space Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 /* Loaded from the mini program's CloudBase bucket through /fonts. */
-@font-face {
-  font-family: 'Mayday Display';
-  src: url('/fonts/mayday-display.woff') format('woff');
-  font-display: swap;
-}
-
 @font-face {
   font-family: 'Space Mono';
   src: url('/fonts/space-mono-400.woff') format('woff');

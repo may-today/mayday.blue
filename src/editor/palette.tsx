@@ -141,9 +141,5 @@ export const Palette = ({
         ))}
       </div>
     </section>
-
-    <p className="text-faint text-[12px] leading-relaxed">
-      播放时按数字键会在当前位置实时打点，像打拍子一样录制整首歌。
-    </p>
   </div>
 )

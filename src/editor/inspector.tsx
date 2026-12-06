@@ -280,16 +280,10 @@ export const Inspector = (props: InspectorProps) => {
           ) : undefined
         }
       >
-        <p className="font-display text-[15px]">{props.songTitle ?? '未关联歌曲'}</p>
-        <p className="text-faint mt-1 text-[12px] leading-relaxed">
-          {props.hasSongLyrics
-            ? doc.lyrics
-              ? '播放时显示这首歌的最新歌词；你写的时间轴文字优先。'
-              : '打开开关，播放时会显示这首歌的歌词。'
-            : props.songTitle
-              ? '这首歌暂时没有带时间的歌词。'
-              : '在顶部选一首歌，就能对着歌词编排。'}
-        </p>
+        <p className="text-[15px]">{props.songTitle ?? '未关联歌曲'}</p>
+        {props.songTitle && !props.hasSongLyrics ? (
+          <p className="text-faint mt-1 text-[12px]">这首歌暂时没有带时间的歌词</p>
+        ) : null}
       </Section>
 
       {last && last.color !== OFF_COLOR ? (

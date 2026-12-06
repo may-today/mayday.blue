@@ -168,7 +168,7 @@ export const Editor = (props: EditorProps) => {
           className="bg-surface hover:bg-active text-muted hover:text-text flex h-8 cursor-pointer items-center gap-2 rounded-full px-3 text-[13px]"
         >
           <MusicIcon size={14} />
-          <span className={songTitle ? 'font-display text-text text-[14px]' : ''}>{songTitle ?? '关联歌曲'}</span>
+          <span className={songTitle ? 'text-text text-[14px]' : ''}>{songTitle ?? '关联歌曲'}</span>
         </button>
 
         <div className="ml-auto flex items-center gap-1">
@@ -252,9 +252,7 @@ export const Editor = (props: EditorProps) => {
                   <CloseIcon size={14} />
                 </IconButton>
               </>
-            ) : (
-              <span className="text-faint text-[12px] max-[1400px]:hidden">对着本地音乐编排，文件不会上传</span>
-            )}
+            ) : null}
             <Button size="sm" variant="ghost" onClick={() => setDialog('lrc')}>
               <LyricsIcon size={14} /> 导入 LRC
             </Button>

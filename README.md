@@ -2,9 +2,9 @@
 
 Mayday Blue 网页版，基于 TanStack Start（React 19 + Vite 8 + Tailwind v4）。
 
-和小程序对标的网页版，为大屏优化：歌词浏览和舞台模式、预设管理（我的预设、收藏、发现）、预设详情，以及多轨时间线预设编辑器。数据和账号都和小程序共用同一个 CloudBase 环境。
+和小程序对标的网页版，为大屏优化：歌词浏览、预设管理（我的预设、收藏、发现）、预设详情，以及多轨时间线预设编辑器。数据和账号都和小程序共用同一个 CloudBase 环境。
 
-- 歌单、专辑和标题字体读取小程序同一个 CloudBase 公开桶 `assets`。网关不允许浏览器跨域读取，所以由网页服务端读取，字体经 `/fonts/*` 转发。歌单同时缓存在 Worker 内存和 Cloudflare 边缘缓存里，超过 10 分钟后先返回旧的、在后台刷新；边缘缓存只在绑定自定义域名后生效，`*.workers.dev` 上没有。
+- 歌单、专辑和等宽字体读取小程序同一个 CloudBase 公开桶 `assets`。网关不允许浏览器跨域读取，所以由网页服务端读取，字体经 `/fonts/*` 转发。歌单同时缓存在 Worker 内存和 Cloudflare 边缘缓存里，超过 10 分钟后先返回旧的、在后台刷新；边缘缓存只在绑定自定义域名后生效，`*.workers.dev` 上没有。
 - 编辑器可以载入本地音频对着波形编排。音频和波形存在浏览器的 IndexedDB 里，按关联歌曲共用，下次打开自动恢复，不会上传。
 - 编辑器可以导入 LRC 歌词，写成时间轴文字或注释，可整体偏移对齐音频。
 - 浏览器无法连接荧光棒，预设详情页只展示颜色总览和时间轴，不模拟播放。
@@ -43,7 +43,7 @@ bun run deploy     # vite build，再 wrangler deploy
 ## 目录
 
 - `src/routes`：页面。
-  - `/songs`、`/songs/$slug`：歌词浏览，含注音切换和全屏舞台模式。
+  - `/songs`、`/songs/$slug`：歌词浏览，含注音切换。提词器是独立网站 [screen.mayday.blue](https://screen.mayday.blue)，侧栏导航直接链过去。
   - `/presets?tab=mine|favorites|discover`：预设管理；`/presets/$id`：预设详情（颜色总览和时间轴，只展示）。
   - `/edit/new`（`?song=` 从歌曲开始，`?from=` 复制已有预设）、`/edit/$id`：预设编辑器，全屏，不带侧边栏。
   - `/login`：扫码登录。`_app` 是带侧边栏的布局。

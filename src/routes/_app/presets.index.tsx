@@ -441,7 +441,7 @@ function PresetRow({
             to="/songs/$slug"
             params={{ slug: preset.song }}
             onClick={stop}
-            className="font-display block truncate text-[15px] text-[#dddddd] hover:text-text hover:underline"
+            className="block truncate text-[15px] text-[#dddddd] hover:text-text hover:underline"
           >
             {songTitle}
           </Link>
@@ -590,7 +590,7 @@ function EmptyState({ tab, filtering, onClear }: { tab: Tab; filtering: boolean;
   } else if (tab === 'favorites') {
     body = (
       <>
-        <p>还没有收藏，去发现看看</p>
+        <p>还没有收藏</p>
         <Link
           to="/presets"
           search={{ tab: 'discover' }}
@@ -638,7 +638,6 @@ function AuthorNameNotice() {
     <form onSubmit={save} className="bg-surface mb-4 flex items-center gap-4 rounded-[20px] px-5 py-4 max-[1100px]:flex-wrap max-md:gap-3">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium">填写署名</p>
-        <p className="text-muted mt-0.5 text-[13px]">保存预设前需要署名，会显示在公开预设上。</p>
       </div>
       {error ? <p className="text-negative text-[13px]">{error}</p> : null}
       <TextInput

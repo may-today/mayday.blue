@@ -4,7 +4,6 @@ import { useState } from 'react'
 
 import otherSinglesCover from '../../assets/other-singles.svg'
 import { PageHeader } from '../../components/app-shell.tsx'
-import { Kbd } from '../../components/ui.tsx'
 import { SINGLES_ALBUM_ID } from '../../domain/song.ts'
 import type { Album } from '../../domain/song.ts'
 
@@ -52,12 +51,12 @@ const AlbumCover = ({ album }: { album: Album }) => {
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <span className="font-display absolute inset-x-5 bottom-5 text-[clamp(22px,2vw,34px)] leading-[1.15] break-words">
+          <span className="absolute inset-x-5 bottom-5 text-[clamp(22px,2vw,34px)] leading-[1.15] break-words">
             {album.title}
           </span>
         )}
       </span>
-      <span className="font-display mt-3 truncate text-[16px]">{album.title}</span>
+      <span className="mt-3 truncate text-[16px]">{album.title}</span>
       <span className="text-faint num mt-0.5 text-[13px]">
         {[year ?? (singles ? '单曲' : ''), `${album.songs.length} 首`].filter(Boolean).join(' · ')}
       </span>
@@ -74,13 +73,7 @@ const SongsIndex = () => {
     <>
       <PageHeader title="全部歌曲" meta={`${albumCount} 张专辑 · ${songCount} 首`} />
       <div className="px-7 pt-6 pb-12">
-        <p className="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-relaxed">
-          五月天的全部歌词，按专辑排列。选一首歌阅读歌词、投到大屏的舞台模式，或用它做应援灯预设。
-          <span className="text-faint flex items-center gap-1.5">
-            <Kbd>/</Kbd> 搜索歌名或歌词
-          </span>
-        </p>
-        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-6 min-[1800px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-6 min-[1800px]:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
           {albums.map((album) => (
             <AlbumCover key={album.id} album={album} />
           ))}

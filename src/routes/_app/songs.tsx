@@ -79,8 +79,8 @@ const SongRow = ({ song, current, children }: { song: { slug: string }; current:
 const TrackRow = ({ song, current, note }: { song: SongSummary; current: boolean; note?: string }) => (
   <SongRow song={song} current={current}>
     <span className="flex h-9 min-w-0 flex-1 items-center gap-3 max-md:h-11">
-      <span className="font-display min-w-0 truncate text-[15px]">{song.title}</span>
-      {note ? <span className="font-display text-faint min-w-0 truncate text-[12px]">{note}</span> : null}
+      <span className="min-w-0 truncate text-[15px]">{song.title}</span>
+      {note ? <span className="text-faint min-w-0 truncate text-[12px]">{note}</span> : null}
       <span className="num text-faint ml-auto text-[12px]">{formatSongLength(song.meta.length)}</span>
     </span>
   </SongRow>
@@ -304,7 +304,7 @@ const SongsLayout = () => {
                     {lyricMatches.map((match) => (
                       <SongRow key={match.slug} song={match} current={match.slug === slug}>
                         <span className="flex min-w-0 flex-1 flex-col py-2">
-                          <span className="font-display truncate text-[15px]">{match.title}</span>
+                          <span className="truncate text-[15px]">{match.title}</span>
                           <span className="text-muted truncate text-[13px] leading-relaxed">
                             <Highlight text={match.line} query={trimmed} />
                           </span>
@@ -320,7 +320,7 @@ const SongsLayout = () => {
               groups.map((group) => (
                 <section key={group.id} aria-label={group.label} data-group={group.id}>
                   <GroupHeader>
-                    <span className={`text-muted truncate ${mode === 'album' ? 'font-display' : 'num'}`}>{group.label}</span>
+                    <span className={`text-muted truncate ${mode === 'album' ? '' : 'num'}`}>{group.label}</span>
                     {mode === 'album' ? <span className="num text-faint">{group.songs.length} 首</span> : null}
                   </GroupHeader>
                   {group.songs.map((song) => (

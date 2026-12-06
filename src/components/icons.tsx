@@ -109,6 +109,7 @@ export const LockIcon = make(
 )
 export const LogoutIcon = make(<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 16l-4-4 4-4M6 12h10" />)
 export const ExpandIcon = make(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />)
+export const ExternalIcon = make(<path d="M9 6h9v9M18 6L6 18" />)
 export const SkipBackIcon = make(<path d="M6 5v14M19 5l-9 7 9 7z" />)
 export const SettingsIcon = make(
   <>

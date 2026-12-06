@@ -8,6 +8,8 @@ import { logout } from '../lib/session.functions.ts'
 import { forgetViewer } from '../lib/viewer.ts'
 import {
   CompassIcon,
+  ExpandIcon,
+  ExternalIcon,
   LogoutIcon,
   LyricsIcon,
   PlusIcon,
@@ -19,6 +21,9 @@ import {
 export const BrandMark = ({ height = 22 }: { height?: number }) => (
   <img src={logo} alt="Mayday Blue" height={height} style={{ height, width: 'auto' }} />
 )
+
+/** The teleprompter lives on its own site; the nav links out to it. */
+const SCREEN_URL = 'https://screen.mayday.blue'
 
 const navLink =
   'text-[#bbbbbb] hover:text-text flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors'
@@ -53,6 +58,12 @@ const Sidebar = () => {
           <Link to="/songs" className={navLink} activeProps={navActive}>
             <LyricsIcon /> 全部歌曲
           </Link>
+          <a href={SCREEN_URL} target="_blank" rel="noopener" className={`${navLink} group`}>
+            <ExpandIcon /> 提词器
+            <span className="text-faint group-hover:text-muted ml-auto transition-colors">
+              <ExternalIcon size={14} />
+            </span>
+          </a>
         </NavGroup>
         <NavGroup label="预设">
           <Link to="/presets" search={{ tab: 'mine' }} className={navLink} activeOptions={{ includeSearch: true }} activeProps={navActive}>
@@ -94,9 +105,6 @@ const Sidebar = () => {
         </div>
       ) : (
         <div className="border-border border-t px-1 pt-3">
-          <p className="text-muted mb-3 px-1.5 text-[13px] leading-relaxed">
-            用微信扫码登录，管理你在小程序里做的预设。
-          </p>
           <Link
             to="/login"
             className="bg-active hover:bg-raised flex h-9 items-center justify-center rounded-full text-[14px] font-medium"
@@ -132,6 +140,9 @@ const CompactNav = () => {
       <Link to="/presets" search={{ tab: 'discover' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
         发现
       </Link>
+      <a href={SCREEN_URL} target="_blank" rel="noopener" className={`${compactLink} max-sm:hidden`}>
+        提词器
+      </a>
       <div className="ml-auto flex h-full items-center gap-4">
         {/* The editor needs a bigger screen than a phone; see EditorScreenNotice. */}
         <Link to="/edit/new" className={`${compactLink} max-md:hidden`}>

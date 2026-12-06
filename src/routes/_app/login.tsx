@@ -120,9 +120,6 @@ const LoginPage = () => {
       <section className="bg-surface grid w-full max-w-[880px] grid-cols-[1fr_320px] gap-12 rounded-[20px] p-10 max-[760px]:grid-cols-1 max-md:gap-8 max-md:p-6">
         <div className="flex flex-col justify-center">
           <h1 className="text-[28px] font-semibold tracking-tight max-md:text-[24px]">用微信扫码登录</h1>
-          <p className="text-muted mt-3 max-w-sm text-[15px] leading-relaxed">
-            打开微信扫一扫，在 Mayday Blue 小程序里确认。登录后，小程序里的预设、收藏和署名都会同步到这里。
-          </p>
           <ol className="text-muted mt-8 flex flex-col gap-3 text-[14px]">
             <li className="flex gap-3">
               <span className="bg-active text-text flex size-6 shrink-0 items-center justify-center rounded-full text-[12px]">1</span>

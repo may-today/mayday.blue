@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { assetUrl } from '../server/assets.server.ts'
 
 /** Fonts the mini program also loads; the gateway refuses cross-origin reads. */
-const FONTS = new Set(['mayday-display.woff', 'space-mono-400.woff'])
+const FONTS = new Set(['space-mono-400.woff'])
 const ONE_WEEK_S = 7 * 24 * 60 * 60
 
 export const Route = createFileRoute('/fonts/$name')({

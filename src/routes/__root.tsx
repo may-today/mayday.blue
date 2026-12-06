@@ -64,7 +64,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [
       { href: appCss, rel: 'stylesheet' },
       { href: '/favicon.ico', rel: 'icon' },
-      { as: 'font', crossOrigin: 'anonymous', href: '/fonts/mayday-display.woff', rel: 'preload', type: 'font/woff' },
     ],
     meta: [
       { charSet: 'utf-8' },

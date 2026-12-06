@@ -1,10 +1,9 @@
 // One song's lyrics: a toolbar, the lyric text set for reading, and on wide
 // screens a rail with the presets made for this song.
 import { Link, createFileRoute, useRouteContext } from '@tanstack/react-router'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { BackIcon, CheckIcon, CopyIcon, ExpandIcon, PlusIcon } from '../../components/icons.tsx'
-import { StageMode } from '../../components/stage-mode.tsx'
+import { BackIcon, CheckIcon, CopyIcon } from '../../components/icons.tsx'
 import { Strip } from '../../components/strip.tsx'
 import { Button, EmptyBlock, Segmented } from '../../components/ui.tsx'
 import {
@@ -20,13 +19,6 @@ import { listSongPresets } from '../../lib/preset.functions.ts'
 import { getSong } from '../../lib/song.functions.ts'
 import type { PresetSummary } from '../../lib/types.ts'
 
-const ClockIcon = () => (
-  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M12 7.5V12l3 2" />
-  </svg>
-)
-
 const SONG_STALE_MS = 60 * 60 * 1000
 const COPIED_MS = 1600
 /** 闽南语 songs carry Tâi-lô romanization first and a pinyin-style reading second. */
@@ -41,28 +33,21 @@ const toneFor = (line: LyricLine, tone: ToneIndex): string | null => {
   return text === line.text ? null : text
 }
 
-const LyricRow = ({ line, tone, times }: { line: LyricLine; tone: ToneIndex; times: boolean }) => {
+const LyricRow = ({ line, tone }: { line: LyricLine; tone: ToneIndex }) => {
   if (!line.text.trim()) {
     // An empty line is a pause in the song: keep it as a gap.
     return <div aria-hidden="true" className="h-8" />
   }
   const toned = toneFor(line, tone)
   return (
-    <div className="flex gap-5 max-md:gap-3">
-      {times ? (
-        <span className="num text-faint w-12 shrink-0 pt-[0.55em] text-right font-mono text-[12px]">
-          {formatSongLength(line.time)}
-        </span>
-      ) : null}
-      <p className="min-w-0 py-0.5">
-        <span className="block text-[21px] leading-[1.7] max-md:text-[18px]">{line.text}</span>
-        {toned ? <span className="text-muted block pb-1.5 text-[15px] leading-normal">{toned}</span> : null}
-      </p>
-    </div>
+    <p className="min-w-0 py-0.5">
+      <span className="block text-[21px] leading-[1.7] max-md:text-[18px]">{line.text}</span>
+      {toned ? <span className="text-muted block pb-1.5 text-[15px] leading-normal">{toned}</span> : null}
+    </p>
   )
 }
 
-const Lyrics = ({ song, tone, times }: { song: Song; tone: ToneIndex; times: boolean }) => {
+const Lyrics = ({ song, tone }: { song: Song; tone: ToneIndex }) => {
   const hasText = song.detail.some((line) => line.text.trim())
   if (!hasText) {
     return <EmptyBlock>这首歌还没有歌词</EmptyBlock>
@@ -85,7 +70,6 @@ const Lyrics = ({ song, tone, times }: { song: Song; tone: ToneIndex; times: boo
               key={`${line.time}-${index}`}
               line={line}
               tone={tone}
-              times={times}
             />
           ))}
         </div>
@@ -149,22 +133,11 @@ const PresetRail = ({ slug }: { slug: string }) => {
     }
   }, [slug, viewer])
 
-  const create = (
-    <Link
-      to="/edit/new"
-      search={{ song: slug }}
-      className="bg-active hover:bg-raised inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium"
-    >
-      <PlusIcon size={14} /> 用这首歌做预设
-    </Link>
-  )
-
   let body = null
   if (!viewer) {
     body = (
-      <div className="bg-surface rounded-[14px] p-4 text-[14px] leading-relaxed">
-        <p className="text-muted">登录后可以看到你和大家用这首歌做的应援灯预设。</p>
-        <Link to="/login" className="bg-active hover:bg-raised mt-3 inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium">
+      <div className="px-3">
+        <Link to="/login" className="bg-active hover:bg-raised inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium">
           扫码登录
         </Link>
       </div>
@@ -193,7 +166,7 @@ const PresetRail = ({ slug }: { slug: string }) => {
           {state.public.length > 0 ? (
             state.public.map((preset) => <PresetRow key={preset.id} preset={preset} />)
           ) : (
-            <EmptyBlock action={create}>
+            <EmptyBlock>
               {state.anyPublic ? '还没有其他人公开这首歌的预设' : '这首歌还没有公开的预设'}
             </EmptyBlock>
           )}
@@ -216,11 +189,8 @@ const SongPage = () => {
   const song = Route.useLoaderData()
   const toneOptions = getToneOptions(song.detail)
   const [tone, setTone] = useState<ToneIndex>(0)
-  const [times, setTimes] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [stage, setStage] = useState(false)
   const activeTone = toneOptions.includes(tone) ? tone : 0
-  const closeStage = useCallback(() => setStage(false), [])
 
   useEffect(() => {
     if (!copied) {
@@ -269,59 +239,35 @@ const SongPage = () => {
               onChange={(value) => setTone(Number(value) as ToneIndex)}
             />
           ) : null}
-          {hasLyrics ? (
-            <button
-              type="button"
-              aria-pressed={times}
-              onClick={() => setTimes((value) => !value)}
-              aria-label="时间"
-              className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors max-md:px-2.5 ${times ? 'bg-raised text-text' : 'text-muted hover:bg-active hover:text-text'}`}
-            >
-              <ClockIcon /> <span className="max-md:hidden">时间</span>
-            </button>
-          ) : null}
           <div className="ml-auto flex items-center gap-2">
             <Button variant="ghost" onClick={copy} disabled={!hasLyrics} aria-label={copied ? '已复制' : '复制歌词'} className="max-md:px-2.5">
               {copied ? <CheckIcon /> : <CopyIcon />}
               <span className="max-md:hidden">{copied ? '已复制' : '复制歌词'}</span>
             </Button>
-            <Button variant="secondary" onClick={() => setStage(true)} aria-label="舞台模式" className="max-md:px-2.5">
-              <ExpandIcon /> <span className="max-md:hidden">舞台模式</span>
-            </Button>
-            {/* The editor needs a bigger screen; see EditorScreenNotice. */}
-            <Link
-              to="/edit/new"
-              search={{ song: song.slug }}
-              className="bg-text text-ground inline-flex h-9 items-center max-md:hidden gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6]"
-            >
-              <PlusIcon /> 用这首歌做预设
-            </Link>
           </div>
         </div>
 
         <article className="max-w-[880px] px-7 pt-10 pb-24 max-md:px-4 max-md:pt-6 max-md:pb-16 min-[1600px]:px-14">
           <header className="mb-10 max-md:mb-8">
-            <h1 className="font-display text-[44px] leading-[1.15] break-words max-md:text-[32px]">{song.title}</h1>
+            <h1 className="text-[44px] leading-[1.15] break-words max-md:text-[32px]">{song.title}</h1>
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
               {facts
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
                   <div key={label} className="flex gap-1.5">
                     <dt className="text-faint">{label}</dt>
-                    <dd className={`text-muted ${label === '专辑' ? 'font-display' : ''} ${label === '年份' || label === '时长' ? 'num' : ''}`}>
+                    <dd className={`text-muted ${label === '年份' || label === '时长' ? 'num' : ''}`}>
                       {value}
                     </dd>
                   </div>
                 ))}
             </dl>
           </header>
-          <Lyrics song={song} tone={activeTone} times={times} />
+          <Lyrics song={song} tone={activeTone} />
         </article>
       </div>
 
       <PresetRail slug={song.slug} />
-
-      {stage ? <StageMode song={song} tone={activeTone} onClose={closeStage} /> : null}
     </div>
   )
 }

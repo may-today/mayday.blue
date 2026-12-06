@@ -55,7 +55,7 @@ export const MetaDialog = ({
             onChange={(event) => set('name', event.target.value)}
           />
         </Field>
-        <Field label="次级标题" hint="可选，比如场次或版本">
+        <Field label="次级标题" hint="可选">
           <TextInput
             value={draft.subName}
             maxLength={MAX_SUB_NAME_LENGTH}
@@ -73,7 +73,7 @@ export const MetaDialog = ({
         <div className="bg-ground flex items-center justify-between gap-4 rounded-[14px] px-4 py-3">
           <div>
             <p className="text-[14px] font-medium">公开</p>
-            <p className="text-faint text-[12px]">公开后会出现在搜索和歌曲页。不公开也可以用 ID 分享。</p>
+            <p className="text-faint text-[12px]">公开后会出现在搜索和歌曲页</p>
           </div>
           <Toggle checked={draft.public} onChange={(value) => set('public', value)} label="公开" />
         </div>
@@ -139,7 +139,7 @@ export const SongPickerDialog = ({
               onClick={() => onPick(song.slug)}
               className={`hover:bg-active flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left ${song.slug === current ? 'bg-active' : ''}`}
             >
-              <span className="font-display min-w-0 flex-1 truncate text-[15px]">{song.title}</span>
+              <span className="min-w-0 flex-1 truncate text-[15px]">{song.title}</span>
               <span className="text-faint text-[12px]">{song.meta.album}</span>
               <span className="text-faint num w-10 text-right text-[12px]">
                 {formatSongLength(song.meta.length)}
@@ -179,7 +179,7 @@ export const AuthorNameDialog = ({
         }}
       >
         <p className="text-muted text-[14px] leading-relaxed">
-          保存预设前需要署名，它会显示在你公开的预设上，小程序里也一样。
+          保存预设前需要署名
         </p>
         <Field label="署名" hint={`最多 ${MAX_NICKNAME_LENGTH} 个字`}>
           <TextInput autoFocus value={name} maxLength={MAX_NICKNAME_LENGTH} onChange={(event) => setName(event.target.value)} />
