@@ -13,6 +13,7 @@ import {
   PlayIcon,
   RedoIcon,
   SkipBackIcon,
+  CloseIcon,
   UndoIcon,
   UploadIcon,
   ZoomInIcon,
@@ -48,7 +49,8 @@ import { createPreset, setAuthorName, updatePreset } from '../lib/preset.functio
 import { getSong } from '../lib/song.functions.ts'
 import type { Viewer } from '../lib/types.ts'
 import { forgetViewer } from '../lib/viewer.ts'
-import { loadAudioFile } from './audio.ts'
+import { loadAudioFile, restoreAudio } from './audio.ts'
+import { audioKey, readStoredAudio, removeStoredAudio, storeAudio } from './audio-store.ts'
 import type { LoadedAudio } from './audio.ts'
 import { BottomPanel } from './bottom-panel.tsx'
 import type { BottomTab } from './bottom-panel.tsx'
@@ -119,6 +121,38 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
   const [draft, setDraft] = useState<Draft>()
   const fileRef = useRef<HTMLInputElement>(null)
+  const storeKey = audioKey(id, doc.song)
+
+  // Audio loaded earlier for this song (or this preset) comes back from
+  // IndexedDB. Linking a song later files the loaded audio under that song.
+  const audioRef = useRef(audio)
+  audioRef.current = audio
+  useEffect(() => {
+    let stale = false
+    readStoredAudio(storeKey)
+      .then((stored) => {
+        if (stale) {
+          return
+        }
+        if (stored) {
+          setAudio(restoreAudio(stored))
+        } else if (audioRef.current) {
+          void storeAudio(storeKey, audioRef.current).catch(() => undefined)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      stale = true
+    }
+  }, [storeKey])
+  useEffect(
+    () => () => {
+      if (audio) {
+        URL.revokeObjectURL(audio.url)
+      }
+    },
+    [audio]
+  )
   const skipBlockRef = useRef(false)
 
   const content = useMemo(() => serializePreset(doc), [doc])
@@ -385,14 +419,21 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
     }
     try {
       const loaded = await loadAudioFile(file)
-      if (audio) {
-        URL.revokeObjectURL(audio.url)
-      }
       setAudio(loaded)
-      flash(`已载入 ${file.name}，只在本机播放，不会上传`)
+      try {
+        await storeAudio(storeKey, loaded)
+        flash(`已载入 ${file.name}，保存在这台电脑的浏览器里，不会上传`)
+      } catch {
+        flash(`已载入 ${file.name}，但浏览器空间不足，下次打开需要重新载入`)
+      }
     } catch {
       flash('这个文件无法解码，换一个 mp3 或 m4a 试试', 'negative')
     }
+  }
+
+  const unloadAudio = () => {
+    setAudio(undefined)
+    void removeStoredAudio(storeKey).catch(() => undefined)
   }
 
   const keyHandler = (event: KeyboardEvent) => {
@@ -687,9 +728,14 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
               <UploadIcon size={14} /> {audio ? '换音频' : '载入音频'}
             </Button>
             {audio ? (
-              <span className="text-faint max-w-[200px] truncate text-[12px]" title={audio.name}>
-                {audio.name}
-              </span>
+              <>
+                <span className="text-faint max-w-[200px] truncate text-[12px]" title={audio.name}>
+                  {audio.name}
+                </span>
+                <IconButton label="移除音频" onClick={unloadAudio}>
+                  <CloseIcon size={14} />
+                </IconButton>
+              </>
             ) : (
               <span className="text-faint text-[12px] max-[1400px]:hidden">对着本地音乐编排，文件不会上传</span>
             )}

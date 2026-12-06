@@ -1,16 +1,20 @@
 // A local audio file to edit against. It never leaves the browser: the
-// element plays it and the decoded peaks draw the waveform lane.
+// element plays it and the decoded peaks draw the waveform lane. The file and
+// its peaks are kept in IndexedDB (audio-store.ts) so they come back next time.
 
 /** Peak samples kept per second of audio; enough for the deepest zoom. */
 export const PEAKS_PER_SECOND = 100
 
 export interface LoadedAudio {
   name: string
+  file: Blob
   url: string
   durationMs: number
   /** Max absolute amplitude per 1/PEAKS_PER_SECOND s, 0 to 1. */
   peaks: Float32Array
 }
+
+export type StoredAudio = Omit<LoadedAudio, 'url'>
 
 export const loadAudioFile = async (file: File): Promise<LoadedAudio> => {
   const buffer = await file.arrayBuffer()
@@ -36,6 +40,7 @@ export const loadAudioFile = async (file: File): Promise<LoadedAudio> => {
     }
     return {
       durationMs: Math.round(decoded.duration * 1000),
+      file,
       name: file.name,
       peaks,
       url: URL.createObjectURL(file),
@@ -44,3 +49,8 @@ export const loadAudioFile = async (file: File): Promise<LoadedAudio> => {
     await context.close()
   }
 }
+
+export const restoreAudio = (stored: StoredAudio): LoadedAudio => ({
+  ...stored,
+  url: URL.createObjectURL(stored.file),
+})
