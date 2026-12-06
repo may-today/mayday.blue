@@ -92,6 +92,8 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
   const [audio, setAudio] = useState<LoadedAudio>()
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
   const [draft, setDraft] = useState<Draft>()
+  /** Blank time added past the usual tail, by the mobile editor's 再加 30 秒. */
+  const [extraMs, setExtraMs] = useState(0)
   const fileRef = useRef<HTMLInputElement>(null)
   const storeKey = audioKey(id, doc.song)
 
@@ -172,7 +174,7 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
     snapTime(songMs),
     snapTime(audio?.durationMs ?? 0),
     MIN_TOTAL_MS
-  )
+  ) + extraMs
   const transport = useTransport(totalMs, audio ? audioEl : null)
   const { time } = transport
   const litColor = colorAt(points, time)
@@ -644,6 +646,7 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
     points,
     lines,
     totalMs,
+    setExtraMs,
     transport,
     time,
     litColor,

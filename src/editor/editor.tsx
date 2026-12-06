@@ -1,8 +1,10 @@
-// The professional preset editor: palette on the left, transport, multi-lane
-// timeline and list/source panel in the middle, live preview and inspector on
-// the right. Every edit goes through one document history.
+// The preset editor. Every layout runs on one useEditor: one document history,
+// playback, saving and drafts. Phones get the mini program's editor, tablets
+// its wide layout (src/editor/mobile/), and computers the professional one:
+// palette on the left, transport, multi-lane timeline and list/source panel in
+// the middle, live preview and inspector on the right.
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 import { BrandMark } from '../components/app-shell.tsx'
 import {
@@ -25,51 +27,97 @@ import { OFF_COLOR, formatTime, presetDuration, textCues } from '../domain/mbp.t
 import { BottomPanel } from './bottom-panel.tsx'
 import { AuthorNameDialog, LrcImportDialog, MetaDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
 import { Inspector } from './inspector.tsx'
+import { MobileEditor } from './mobile/mobile-editor.tsx'
 import { Overview } from './overview.tsx'
 import { Palette } from './palette.tsx'
 import { Timeline } from './timeline.tsx'
 import { MAX_ZOOM, MIN_ZOOM, useEditor } from './use-editor.ts'
 import type { EditorProps } from './use-editor.ts'
-/**
- * The editor's three columns, keyboard shortcuts and drag editing need a
- * computer screen. On a phone it says so first, and can still be opened.
- */
-const EditorScreenNotice = ({ id }: { id: string | undefined }) => {
-  const [dismissed, setDismissed] = useState(false)
-  if (dismissed) {
-    return null
+type Layout = 'phone' | 'tablet' | 'desktop'
+
+const TABLET_QUERY = '(max-width: 1180px)'
+const PHONE_QUERY = '(max-width: 767px)'
+
+const readLayout = (): Layout => {
+  if (window.matchMedia(PHONE_QUERY).matches) {
+    return 'phone'
   }
-  return (
-    <div className="bg-ground fixed inset-0 z-40 hidden flex-col items-center justify-center gap-6 px-8 text-center max-md:flex">
-      <BrandMark height={36} />
-      <div>
-        <h1 className="text-[20px] font-semibold">请在电脑上编辑预设</h1>
-        <p className="text-muted mt-3 text-[14px] leading-relaxed">
-          编辑器是为电脑大屏和键盘设计的多轨时间线，在手机上很难操作。浏览和管理预设不受影响。
-        </p>
-      </div>
-      <div className="flex flex-col items-center gap-3">
-        <Link
-          to={id ? '/presets/$id' : '/presets'}
-          params={id ? { id } : undefined}
-          search={id ? undefined : { tab: 'mine' }}
-          className="bg-text text-ground inline-flex h-10 items-center rounded-full px-6 text-[14px] font-medium"
-        >
-          返回
-        </Link>
-        <button type="button" onClick={() => setDismissed(true)} className="text-faint cursor-pointer py-2 text-[13px]">
-          仍要打开编辑器
-        </button>
-      </div>
-    </div>
-  )
+  return window.matchMedia(TABLET_QUERY).matches ? 'tablet' : 'desktop'
 }
+
+const subscribeLayout = (onChange: () => void) => {
+  const queries = [window.matchMedia(PHONE_QUERY), window.matchMedia(TABLET_QUERY)]
+  for (const query of queries) {
+    query.addEventListener('change', onChange)
+  }
+  return () => {
+    for (const query of queries) {
+      query.removeEventListener('change', onChange)
+    }
+  }
+}
+
+/** Phones and tablets by width; nothing on the server, so no layout flashes. */
+const useLayout = (): Layout | undefined =>
+  useSyncExternalStore<Layout | undefined>(subscribeLayout, readLayout, () => undefined)
 
 export const Editor = (props: EditorProps) => {
   const { id, songs } = props
+  const editor = useEditor(props)
+  const layout = useLayout()
+  const { meta, setMeta, dialog, setDialog, audio, setAudioEl, doc, fileRef, loadAudio, pickSong, saveAuthorName, applyLrc } =
+    editor
+  let screen = <div className="bg-ground h-dvh" />
+  if (layout === 'desktop') {
+    screen = <DesktopEditor editor={editor} id={id} />
+  } else if (layout) {
+    screen = <MobileEditor editor={editor} id={id} wide={layout === 'tablet'} />
+  }
+  return (
+    <>
+      {audio ? <audio ref={setAudioEl} src={audio.url} preload="auto" /> : null}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="audio/*"
+        className="hidden"
+        onChange={(event) => {
+          void loadAudio(event.target.files?.[0])
+          event.target.value = ''
+        }}
+      />
+      {screen}
+      <MetaDialog
+        open={dialog === 'meta'}
+        meta={meta}
+        onClose={() => setDialog(null)}
+        onSave={(next) => {
+          setMeta(next)
+          setDialog(null)
+        }}
+      />
+      <SongPickerDialog
+        open={dialog === 'song'}
+        songs={songs}
+        current={doc.song}
+        onClose={() => setDialog(null)}
+        onPick={pickSong}
+      />
+      <AuthorNameDialog open={dialog === 'author'} onClose={() => setDialog(null)} onSave={saveAuthorName} />
+      <ShortcutsDialog open={dialog === 'keys'} onClose={() => setDialog(null)} />
+      <LrcImportDialog
+        open={dialog === 'lrc'}
+        hasCues={textCues(doc).length > 0}
+        onClose={() => setDialog(null)}
+        onImport={applyLrc}
+      />
+    </>
+  )
+}
+
+const DesktopEditor = ({ editor, id }: { editor: ReturnType<typeof useEditor>; id: string | undefined }) => {
   const {
     meta,
-    setMeta,
     selection,
     setSelection,
     brush,
@@ -83,10 +131,8 @@ export const Editor = (props: EditorProps) => {
     serverIssues,
     status,
     saving,
-    dialog,
     setDialog,
     audio,
-    setAudioEl,
     draft,
     history,
     doc,
@@ -111,33 +157,18 @@ export const Editor = (props: EditorProps) => {
     switchTextKind,
     rangeAction,
     toggleLyrics,
-    pickSong,
     save,
-    loadAudio,
     unloadAudio,
-    applyLrc,
     pickEntry,
-    saveAuthorName,
     deletePoint,
     restoreDraft,
     discardDraft,
     songTitle,
     last,
-  } = useEditor(props)
+  } = editor
 
   return (
     <div className="bg-ground flex h-dvh flex-col overflow-hidden">
-      {audio ? <audio ref={setAudioEl} src={audio.url} preload="auto" /> : null}
-      <input
-        ref={fileRef}
-        type="file"
-        accept="audio/*"
-        className="hidden"
-        onChange={(event) => {
-          void loadAudio(event.target.files?.[0])
-          event.target.value = ''
-        }}
-      />
 
       {/* Top bar */}
       <header className="border-border flex h-[52px] shrink-0 items-center gap-3 border-b px-3">
@@ -217,7 +248,7 @@ export const Editor = (props: EditorProps) => {
         </div>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-[264px_minmax(0,1fr)_320px] max-[1180px]:grid-cols-[232px_minmax(0,1fr)_288px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[264px_minmax(0,1fr)_320px]">
         <aside className="border-border min-h-0 overflow-y-auto border-r" aria-label="调色盘">
           <Palette brush={brush} onPick={pick} onPaint={(color) => paint(color, transport.timeRef.current)} />
         </aside>
@@ -335,35 +366,6 @@ export const Editor = (props: EditorProps) => {
         </aside>
       </div>
 
-      <MetaDialog
-        open={dialog === 'meta'}
-        meta={meta}
-        onClose={() => setDialog(null)}
-        onSave={(next) => {
-          setMeta(next)
-          setDialog(null)
-        }}
-      />
-      <SongPickerDialog
-        open={dialog === 'song'}
-        songs={songs}
-        current={doc.song}
-        onClose={() => setDialog(null)}
-        onPick={pickSong}
-      />
-      <AuthorNameDialog
-        open={dialog === 'author'}
-        onClose={() => setDialog(null)}
-        onSave={saveAuthorName}
-      />
-      <ShortcutsDialog open={dialog === 'keys'} onClose={() => setDialog(null)} />
-      <LrcImportDialog
-        open={dialog === 'lrc'}
-        hasCues={textCues(doc).length > 0}
-        onClose={() => setDialog(null)}
-        onImport={applyLrc}
-      />
-      <EditorScreenNotice id={id} />
     </div>
   )
 }

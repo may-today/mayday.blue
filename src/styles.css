@@ -52,6 +52,30 @@
     'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
   --font-mono:
     'Space Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /*
+   * The mini program's names, for the phone and tablet editor copied from it
+   * (src/editor/mobile/). Values from mayday.blue-mp src/app.css: .theme-dark
+   * here, the light theme below.
+   */
+  --color-page: #000000;
+  --color-page-clear: rgba(0, 0, 0, 0);
+  --color-card: #111111;
+  --color-fill: #1a1a1a;
+  --color-ink: #e8e8e8;
+  --color-ink-strong: #ffffff;
+  --color-ink-secondary: #999999;
+  --color-ink-tertiary: #666666;
+  --color-separator: #222222;
+  --color-outline: #333333;
+  --color-on-ink: #000000;
+  --color-danger: #ff453a;
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --text-nano: 0.625rem;
+  --text-micro: 0.6875rem;
+  --text-caption: 0.8125rem;
+  --text-callout: 0.9375rem;
+  --text-headline: 1.0625rem;
 }
 
 @media (prefers-color-scheme: light) {
@@ -83,7 +107,44 @@
     --color-positive: #0ea5e9;
     --color-scrim: rgba(0, 0, 0, 0.3);
     --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.16);
+
+    --color-page: #f5f5f5;
+    --color-page-clear: rgba(245, 245, 245, 0);
+    --color-card: #ffffff;
+    --color-fill: #f0f0f0;
+    --color-ink: #1a1a1a;
+    --color-ink-strong: #000000;
+    --color-ink-secondary: #666666;
+    --color-ink-tertiary: #999999;
+    --color-separator: #e8e8e8;
+    --color-outline: #cccccc;
+    --color-on-ink: #ffffff;
+    --color-danger: #d71921;
   }
+}
+
+/* The mini program's rem sizes assume a 16px root; the rest of the site is 14px. */
+html:has(.mp-editor) {
+  font-size: 16px;
+}
+
+/* Its text fields sit in their own card; the caret shows focus, as in the mini program. */
+.mp-editor :is(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* Copied from mayday.blue-mp src/app.css with the mobile editor. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.fade-from-page {
+  height: 1rem;
+  background-image: linear-gradient(to bottom, var(--color-page), var(--color-page-clear));
 }
 
 /* Loaded from the mini program's CloudBase bucket through /fonts. */

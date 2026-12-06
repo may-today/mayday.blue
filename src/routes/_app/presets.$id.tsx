@@ -240,11 +240,11 @@ function PresetDetail() {
                 {favorite ? '已收藏' : '收藏'}
               </Button>
               {preset.mine ? (
-                <Button onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })} className="max-md:hidden">
+                <Button onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })}>
                   <EditIcon /> 编辑
                 </Button>
               ) : null}
-              <Button onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })} className="max-md:hidden">
+              <Button onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })}>
                 <CopyIcon /> 复制为新预设
               </Button>
             </div>

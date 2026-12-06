@@ -295,7 +295,7 @@ function PresetsPage() {
         <Link
           to="/edit/new"
           search={{}}
-          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-primary-hover max-md:hidden"
+          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-primary-hover"
           title="新建预设（N）"
         >
           <PlusIcon /> 新建预设
@@ -493,11 +493,9 @@ function PresetCard({
     `${preset.colorCount} 个颜色点`,
     formatDate(preset.updatedAt),
   ]
-  // Copy is the only action on other people's presets, and phones do not get it.
-  const actionRow = showVisibility || preset.mine
   return (
     <li className="border-border border-t first:border-t-0">
-      <Link to="/presets/$id" params={{ id: preset.id }} className={`active:bg-active block rounded-[12px] px-3 pt-3 ${actionRow ? '' : 'max-md:pb-3'}`}>
+      <Link to="/presets/$id" params={{ id: preset.id }} className="active:bg-active block rounded-[12px] px-3 pt-3">
         <Strip strip={preset.strip} className="h-2.5 w-full" />
         <span className="mt-2.5 flex items-baseline gap-3">
           <span className="min-w-0 flex-1 truncate font-medium">{preset.name}</span>
@@ -506,7 +504,7 @@ function PresetCard({
         {preset.subName ? <span className="text-muted mt-0.5 block truncate text-[13px]">{preset.subName}</span> : null}
         <span className="text-faint num mt-1 block truncate text-[13px]">{facts.filter(Boolean).join(' · ')}</span>
       </Link>
-      <div className={`flex min-h-11 items-center gap-2 px-3 ${actionRow ? '' : 'max-md:hidden'}`}>
+      <div className="flex min-h-11 items-center gap-2 px-3">
         {showVisibility ? <Visibility isPublic={preset.public} /> : null}
         <PresetActions preset={preset} onTogglePublic={onTogglePublic} onRemove={onRemove} className="ml-auto" />
       </div>
@@ -525,7 +523,6 @@ const Visibility = ({ isPublic }: { isPublic: boolean }) =>
     </Pill>
   )
 
-/** Edit and copy open the editor, which phones do not get; see EditorScreenNotice. */
 function PresetActions({
   preset,
   onTogglePublic,
@@ -542,11 +539,11 @@ function PresetActions({
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the row click.
     <div onClick={(event) => event.stopPropagation()} className={`flex justify-end gap-0.5 ${className}`}>
       {preset.mine ? (
-        <IconButton label="编辑" onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })} className="max-md:hidden">
+        <IconButton label="编辑" onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })}>
           <EditIcon />
         </IconButton>
       ) : null}
-      <IconButton label="复制为新预设" onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })} className="max-md:hidden">
+      <IconButton label="复制为新预设" onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })}>
         <CopyIcon />
       </IconButton>
       {preset.mine ? (
