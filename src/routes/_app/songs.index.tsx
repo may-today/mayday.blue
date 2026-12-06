@@ -66,7 +66,7 @@ const AlbumCover = ({ album }: { album: Album }) => {
 }
 
 const SongsIndex = () => {
-  const albums = songsRoute.useLoaderData()
+  const { albums } = songsRoute.useLoaderData()
   const songCount = albums.reduce((sum, album) => sum + album.songs.length, 0)
   const albumCount = albums.filter((album) => album.id !== SINGLES_ALBUM_ID).length
 

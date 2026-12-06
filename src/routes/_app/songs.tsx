@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { SearchIcon } from '../../components/icons.tsx'
-import { Kbd } from '../../components/ui.tsx'
-import { formatSongLength } from '../../domain/song.ts'
-import type { Album, LyricMatch, SongSummary } from '../../domain/song.ts'
-import { listAlbums, searchSongs } from '../../lib/song.functions.ts'
+import { Kbd, Segmented } from '../../components/ui.tsx'
+import { formatSongLength, groupByIndex, groupByYear } from '../../domain/song.ts'
+import type { Album, LyricMatch, SongGroup, SongSummary, YearOrder } from '../../domain/song.ts'
+import { listAlbums, listSongIndex, searchSongs } from '../../lib/song.functions.ts'
 
 /** The catalogue changes with app releases, not during a visit. */
 const CATALOGUE_STALE_MS = 60 * 60 * 1000
@@ -18,7 +18,28 @@ const WHITESPACE = /\s+/gu
 
 const normalize = (value: string): string => value.replaceAll(WHITESPACE, '').toLowerCase()
 
-const albumYear = (album: Album): string => album.releaseDate?.slice(0, 4) ?? ''
+type BrowseMode = 'index' | 'album' | 'year'
+
+/** The same three ways to browse as the mini program's home page. */
+const BROWSE_MODES = [
+  { label: '按歌名', value: 'index' },
+  { label: '按专辑', value: 'album' },
+  { label: '按发行时间', value: 'year' },
+] as const
+
+const albumGroups = (albums: readonly Album[]): SongGroup[] =>
+  albums.map((album) => ({ id: album.id, label: album.title, songs: album.songs }))
+
+/** Next to each title: the year when listed by name, the album when listed by year. */
+const songNote = (mode: BrowseMode, song: SongSummary): string | undefined => {
+  if (mode === 'index') {
+    return song.meta.year === undefined ? undefined : String(song.meta.year)
+  }
+  if (mode === 'year') {
+    return song.meta.album ?? '单曲'
+  }
+  return undefined
+}
 
 const isTypingTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
@@ -75,7 +96,16 @@ interface LyricState {
 }
 
 const SongsLayout = () => {
-  const albums = Route.useLoaderData()
+  const { albums, songs } = Route.useLoaderData()
+  const [mode, setMode] = useState<BrowseMode>('index')
+  const [yearOrder, setYearOrder] = useState<YearOrder>('newest')
+  const groups = useMemo(() => {
+    if (mode === 'album') {
+      return albumGroups(albums)
+    }
+    return mode === 'year' ? groupByYear(songs, yearOrder) : groupByIndex(songs)
+  }, [albums, mode, songs, yearOrder])
+  const navRef = useRef<HTMLElement>(null)
   const { slug } = useParams({ strict: false })
   const navigate = useNavigate()
   const searchRef = useRef<HTMLInputElement>(null)
@@ -89,10 +119,8 @@ const SongsLayout = () => {
     if (!needle) {
       return []
     }
-    return albums.flatMap((album) =>
-      album.songs.filter((song) => normalize(song.title).includes(needle) || song.slug.includes(needle))
-    )
-  }, [albums, needle])
+    return songs.filter((song) => normalize(song.title).includes(needle) || song.slug.includes(needle))
+  }, [songs, needle])
 
   useEffect(() => {
     if (trimmed.length < LYRIC_SEARCH_MIN) {
@@ -131,8 +159,8 @@ const SongsLayout = () => {
     () =>
       needle
         ? [...titleMatches.map((song) => song.slug), ...lyricMatches.map((match) => match.slug)]
-        : albums.flatMap((album) => album.songs.map((song) => song.slug)),
-    [albums, lyricMatches, needle, titleMatches]
+        : groups.flatMap((group) => group.songs.map((song) => song.slug)),
+    [groups, lyricMatches, needle, titleMatches]
   )
 
   useEffect(() => {
@@ -190,7 +218,16 @@ const SongsLayout = () => {
       ?.scrollIntoView({ block: 'nearest' })
   }, [slug, needle])
 
-  const songCount = albums.reduce((sum, album) => sum + album.songs.length, 0)
+  const songCount = songs.length
+  const showRail = !needle && mode === 'index'
+
+  const changeMode = (next: BrowseMode) => {
+    setMode(next)
+    navRef.current?.scrollTo({ top: 0 })
+  }
+  const jumpTo = (id: string) => {
+    document.querySelector(`[data-group="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' })
+  }
 
   return (
     // On phones the list and the song take turns: the list at /songs, the song alone at /songs/$slug.
@@ -218,60 +255,98 @@ const SongsLayout = () => {
           </label>
         </div>
 
-        <nav aria-label="歌曲列表" className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
-          {needle ? (
-            <>
-              <GroupHeader>
-                <span className="text-muted">歌名</span>
-                <span className="num text-faint">{titleMatches.length}</span>
-              </GroupHeader>
-              {titleMatches.length > 0 ? (
-                titleMatches.map((song) => (
-                  <TrackRow key={song.slug} song={song} current={song.slug === slug} note={song.meta.album} />
-                ))
-              ) : (
-                <p className="text-faint px-3 py-2 text-[13px]">没有歌名包含“{trimmed}”</p>
-              )}
+        {needle ? null : (
+          <div className="flex h-12 shrink-0 items-center justify-between gap-2 px-3">
+            <Segmented label="歌曲排列方式" value={mode} options={BROWSE_MODES} onChange={changeMode} />
+            {mode === 'year' ? (
+              <button
+                type="button"
+                onClick={() => setYearOrder(yearOrder === 'newest' ? 'oldest' : 'newest')}
+                aria-label={yearOrder === 'newest' ? '改为从旧到新' : '改为从新到旧'}
+                className="text-muted hover:text-text h-8 shrink-0 cursor-pointer px-1 text-[12px] whitespace-nowrap"
+              >
+                {yearOrder === 'newest' ? '从新到旧' : '从旧到新'}
+              </button>
+            ) : null}
+          </div>
+        )}
 
-              {trimmed.length >= LYRIC_SEARCH_MIN ? (
-                <>
-                  <GroupHeader>
-                    <span className="text-muted">歌词</span>
-                    {lyricsReady ? <span className="num text-faint">{lyricMatches.length}</span> : null}
-                  </GroupHeader>
-                  {lyricsReady ? null : <p className="text-faint px-3 py-2 text-[13px]">正在搜索歌词…</p>}
-                  {lyricsReady && lyricMatches.length === 0 ? (
-                    <p className="text-faint px-3 py-2 text-[13px]">没有歌词包含“{trimmed}”</p>
-                  ) : null}
-                  {lyricMatches.map((match) => (
-                    <SongRow key={match.slug} song={match} current={match.slug === slug}>
-                      <span className="flex min-w-0 flex-1 flex-col py-2">
-                        <span className="font-display truncate text-[15px]">{match.title}</span>
-                        <span className="text-muted truncate text-[13px] leading-relaxed">
-                          <Highlight text={match.line} query={trimmed} />
-                        </span>
-                      </span>
-                    </SongRow>
-                  ))}
-                </>
-              ) : (
-                <p className="text-faint px-3 pt-4 text-[13px]">输入两个字以上，也会搜索歌词</p>
-              )}
-            </>
-          ) : (
-            albums.map((album) => (
-              <section key={album.id} aria-label={album.title}>
+        <div className="relative flex min-h-0 flex-1">
+          <nav
+            ref={navRef}
+            aria-label="歌曲列表"
+            className={`min-h-0 flex-1 overflow-y-auto pb-6 pl-2 ${showRail ? 'pr-7' : 'pr-2'}`}
+          >
+            {needle ? (
+              <>
                 <GroupHeader>
-                  <span className="font-display text-muted truncate">{album.title}</span>
-                  <span className="num text-faint">{albumYear(album)}</span>
+                  <span className="text-muted">歌名</span>
+                  <span className="num text-faint">{titleMatches.length}</span>
                 </GroupHeader>
-                {album.songs.map((song) => (
-                  <TrackRow key={song.slug} song={song} current={song.slug === slug} />
-                ))}
-              </section>
-            ))
-          )}
-        </nav>
+                {titleMatches.length > 0 ? (
+                  titleMatches.map((song) => (
+                    <TrackRow key={song.slug} song={song} current={song.slug === slug} note={song.meta.album} />
+                  ))
+                ) : (
+                  <p className="text-faint px-3 py-2 text-[13px]">没有歌名包含“{trimmed}”</p>
+                )}
+
+                {trimmed.length >= LYRIC_SEARCH_MIN ? (
+                  <>
+                    <GroupHeader>
+                      <span className="text-muted">歌词</span>
+                      {lyricsReady ? <span className="num text-faint">{lyricMatches.length}</span> : null}
+                    </GroupHeader>
+                    {lyricsReady ? null : <p className="text-faint px-3 py-2 text-[13px]">正在搜索歌词…</p>}
+                    {lyricsReady && lyricMatches.length === 0 ? (
+                      <p className="text-faint px-3 py-2 text-[13px]">没有歌词包含“{trimmed}”</p>
+                    ) : null}
+                    {lyricMatches.map((match) => (
+                      <SongRow key={match.slug} song={match} current={match.slug === slug}>
+                        <span className="flex min-w-0 flex-1 flex-col py-2">
+                          <span className="font-display truncate text-[15px]">{match.title}</span>
+                          <span className="text-muted truncate text-[13px] leading-relaxed">
+                            <Highlight text={match.line} query={trimmed} />
+                          </span>
+                        </span>
+                      </SongRow>
+                    ))}
+                  </>
+                ) : (
+                  <p className="text-faint px-3 pt-4 text-[13px]">输入两个字以上，也会搜索歌词</p>
+                )}
+              </>
+            ) : (
+              groups.map((group) => (
+                <section key={group.id} aria-label={group.label} data-group={group.id}>
+                  <GroupHeader>
+                    <span className={`text-muted truncate ${mode === 'album' ? 'font-display' : 'num'}`}>{group.label}</span>
+                    {mode === 'album' ? <span className="num text-faint">{group.songs.length} 首</span> : null}
+                  </GroupHeader>
+                  {group.songs.map((song) => (
+                    <TrackRow key={song.slug} song={song} current={song.slug === slug} note={songNote(mode, song)} />
+                  ))}
+                </section>
+              ))
+            )}
+          </nav>
+          {showRail ? (
+            // A–Z quick jump along the right edge, like the mini program.
+            <div aria-label="字母索引" className="absolute top-0 right-1 bottom-0 flex w-5 flex-col items-center justify-center">
+              {groups.map((group) => (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => jumpTo(group.id)}
+                  aria-label={`跳到 ${group.label}`}
+                  className="num text-faint hover:text-text flex h-[18px] w-5 cursor-pointer items-center justify-center text-[11px]"
+                >
+                  {group.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
         <div className="border-border text-faint flex h-10 shrink-0 items-center gap-3 border-t px-5 text-[12px] max-[1100px]:hidden">
           <span className="flex items-center gap-1.5">
@@ -294,7 +369,10 @@ const SongsLayout = () => {
 export const Route = createFileRoute('/_app/songs')({
   component: SongsLayout,
   head: () => ({ meta: [{ title: '歌词 · Mayday Blue' }] }),
-  loader: () => listAlbums(),
+  loader: async () => {
+    const [albums, songs] = await Promise.all([listAlbums(), listSongIndex()])
+    return { albums, songs }
+  },
   preloadStaleTime: CATALOGUE_STALE_MS,
   staleTime: CATALOGUE_STALE_MS,
 })

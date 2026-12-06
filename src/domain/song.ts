@@ -74,6 +74,57 @@ export const listAlbums = (
   return albums.filter((album) => album.songs.length > 0)
 }
 
+export interface SongGroup {
+  id: string
+  label: string
+  songs: SongSummary[]
+}
+
+const HASH_INDEX = '#'
+
+/** Songs under their A–Z initial, with "#" (titles starting with a digit) first. */
+export const groupByIndex = (songs: readonly SongSummary[]): SongGroup[] => {
+  const groups = new Map<string, SongSummary[]>()
+  for (const song of songs) {
+    const group = groups.get(song.index) ?? []
+    group.push(song)
+    groups.set(song.index, group)
+  }
+  return [...groups]
+    .toSorted(([left], [right]) => {
+      if (left === HASH_INDEX || right === HASH_INDEX) {
+        return Number(right === HASH_INDEX) - Number(left === HASH_INDEX)
+      }
+      return left.localeCompare(right)
+    })
+    .map(([index, groupSongs]) => ({ id: `index-${index}`, label: index, songs: groupSongs }))
+}
+
+export type YearOrder = 'newest' | 'oldest'
+
+/** Songs under their release year; songs without one come last. */
+export const groupByYear = (songs: readonly SongSummary[], order: YearOrder): SongGroup[] => {
+  const groups = new Map<number | undefined, SongSummary[]>()
+  for (const song of songs) {
+    const group = groups.get(song.meta.year) ?? []
+    group.push(song)
+    groups.set(song.meta.year, group)
+  }
+  const direction = order === 'newest' ? -1 : 1
+  return [...groups]
+    .toSorted(([left], [right]) => {
+      if (left === undefined || right === undefined) {
+        return Number(left === undefined) - Number(right === undefined)
+      }
+      return (left - right) * direction
+    })
+    .map(([year, groupSongs]) => ({
+      id: year === undefined ? 'year-unknown' : `year-${year}`,
+      label: year === undefined ? '年份未知' : String(year),
+      songs: groupSongs,
+    }))
+}
+
 /** 0 shows the original text, 1 and 2 the first and second transliteration. */
 export type ToneIndex = 0 | 1 | 2
 
