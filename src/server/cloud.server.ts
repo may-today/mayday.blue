@@ -8,16 +8,22 @@ export type FunctionName = 'auth' | 'preset'
 
 type CloudResponse =
   | { ok: true; data: unknown }
-  | { ok: false; error: { code: string; message: string } }
+  | {
+      ok: false
+      error: { code: string; message: string; issues?: unknown[] }
+    }
 
 /** A cloud function refused the call; `code` comes from the function. */
 export class CloudError extends Error {
   readonly code: string
+  /** Timeline errors by line when a save was refused (`INVALID_CONTENT`). */
+  readonly issues: unknown[]
 
-  constructor(code: string, message: string) {
+  constructor(code: string, message: string, issues: unknown[] = []) {
     super(message)
     this.name = 'CloudError'
     this.code = code
+    this.issues = issues
   }
 }
 
@@ -48,7 +54,11 @@ export const callFunction = async <T>(
     throw new CloudError('NETWORK', '服务返回了无效结果')
   }
   if (!result.ok) {
-    throw new CloudError(result.error.code, result.error.message)
+    throw new CloudError(
+      result.error.code,
+      result.error.message,
+      result.error.issues
+    )
   }
   return result.data as T
 }
