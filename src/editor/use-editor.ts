@@ -88,12 +88,14 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
   const [serverIssues, setServerIssues] = useState<ParseIssue[]>([])
   const [status, setStatus] = useState<{ text: string; tone: 'neutral' | 'negative' } | null>(null)
   const [saving, setSaving] = useState(false)
-  const [dialog, setDialog] = useState<'meta' | 'song' | 'author' | 'keys' | 'lrc' | null>(null)
+  const [dialog, setDialog] = useState<'meta' | 'song' | 'author' | 'keys' | 'lrc' | 'import' | null>(null)
   const [audio, setAudio] = useState<LoadedAudio>()
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
   const [draft, setDraft] = useState<Draft>()
   /** Blank time added past the usual tail, by the mobile editor's 再加 30 秒. */
   const [extraMs, setExtraMs] = useState(0)
+  /** The last document from 导入预设, so a layout holding its own copy of the text can refresh it. */
+  const [imported, setImported] = useState<PresetDocument>()
   const fileRef = useRef<HTMLInputElement>(null)
   const storeKey = audioKey(id, doc.song)
 
@@ -417,6 +419,22 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
     flash(`已导入 ${result.count} 句${options.kind === 'cue' ? '时间轴文字' : '注释'}`)
   }
 
+  /** Replaces the whole document; legacy text has no headers, so it keeps the linked song. */
+  const importPreset = (imported: PresetDocument, legacy: boolean) => {
+    const next = legacy ? { ...imported, lyrics: doc.lyrics, song: doc.song } : imported
+    commit(next)
+    setImported(next)
+    setSelection(null)
+    setDialog(null)
+    if (next.song && !meta.name.trim()) {
+      const title = songs.find((item) => item.slug === next.song)?.title
+      if (title) {
+        setMeta((current) => ({ ...current, name: title }))
+      }
+    }
+    flash(legacy ? '已导入并从旧格式转换，可以撤销' : '已导入预设，可以撤销')
+  }
+
   const keyHandler = (event: KeyboardEvent) => {
     const mod = event.metaKey || event.ctrlKey
     // Saving works from anywhere, also while typing in the source view.
@@ -666,6 +684,8 @@ export const useEditor = ({ id, initialDoc, initialMeta, initialSong, songs, vie
     loadAudio,
     unloadAudio,
     applyLrc,
+    importPreset,
+    imported,
     pickEntry,
     songTitle,
     last,

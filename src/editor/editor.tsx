@@ -16,6 +16,7 @@ import {
   RedoIcon,
   SkipBackIcon,
   CloseIcon,
+  CodeIcon,
   LyricsIcon,
   UndoIcon,
   UploadIcon,
@@ -25,7 +26,7 @@ import {
 import { Button, IconButton, Pill } from '../components/ui.tsx'
 import { OFF_COLOR, formatTime, presetDuration, textCues } from '../domain/mbp.ts'
 import { BottomPanel } from './bottom-panel.tsx'
-import { AuthorNameDialog, LrcImportDialog, MetaDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
+import { AuthorNameDialog, LrcImportDialog, MetaDialog, PresetImportDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
 import { Inspector } from './inspector.tsx'
 import { MobileEditor } from './mobile/mobile-editor.tsx'
 import { Overview } from './overview.tsx'
@@ -65,7 +66,7 @@ export const Editor = (props: EditorProps) => {
   const { id, songs } = props
   const editor = useEditor(props)
   const layout = useLayout()
-  const { meta, setMeta, dialog, setDialog, audio, setAudioEl, doc, fileRef, loadAudio, pickSong, saveAuthorName, applyLrc } =
+  const { meta, setMeta, dialog, setDialog, audio, setAudioEl, doc, fileRef, loadAudio, pickSong, saveAuthorName, applyLrc, importPreset } =
     editor
   let screen = <div className="bg-ground h-dvh" />
   if (layout === 'desktop') {
@@ -110,6 +111,13 @@ export const Editor = (props: EditorProps) => {
         hasCues={textCues(doc).length > 0}
         onClose={() => setDialog(null)}
         onImport={applyLrc}
+      />
+      <PresetImportDialog
+        open={dialog === 'import'}
+        songs={songs}
+        hasContent={doc.entries.length > 0}
+        onClose={() => setDialog(null)}
+        onImport={importPreset}
       />
     </>
   )
@@ -286,6 +294,9 @@ const DesktopEditor = ({ editor, id }: { editor: ReturnType<typeof useEditor>; i
             ) : null}
             <Button size="sm" variant="ghost" onClick={() => setDialog('lrc')}>
               <LyricsIcon size={14} /> 导入 LRC
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setDialog('import')}>
+              <CodeIcon size={14} /> 导入预设
             </Button>
             <div className="ml-auto flex items-center gap-1">
               <button

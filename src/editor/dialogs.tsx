@@ -10,7 +10,9 @@ import {
 } from '../lib/types.ts'
 import { Button, Dialog, Field, Kbd, Segmented, TextArea, TextInput, Toggle } from '../components/ui.tsx'
 import type { TextKind } from '../domain/editor.ts'
-import { formatTime } from '../domain/mbp.ts'
+import { fixPresetText } from '../domain/mbp-fix.ts'
+import { colorPoints, formatTime, parsePreset, textCues, textNotes } from '../domain/mbp.ts'
+import type { PresetDocument } from '../domain/mbp.ts'
 import type { TimedLine } from '../domain/timeline.ts'
 import { parseLrc } from './lrc.ts'
 import type { LrcImportOptions } from './lrc.ts'
@@ -234,6 +236,125 @@ export const ShortcutsDialog = ({ open, onClose }: { open: boolean; onClose: () 
 )
 
 const PREVIEW_LINES = 5
+
+/** Pick or paste MBP text (or the legacy format); importing replaces the whole document. */
+export const PresetImportDialog = ({
+  open,
+  songs,
+  hasContent,
+  onClose,
+  onImport,
+}: {
+  open: boolean
+  songs: readonly SongSummary[]
+  hasContent: boolean
+  onClose: () => void
+  onImport: (document: PresetDocument, legacy: boolean) => void
+}) => {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [source, setSource] = useState('')
+  const [fileName, setFileName] = useState<string>()
+  useEffect(() => {
+    if (open) {
+      setSource('')
+      setFileName(undefined)
+    }
+  }, [open])
+  const parsed = useMemo(() => (source.trim() ? parsePreset(source) : undefined), [source])
+  const fixable = parsed !== undefined && parsed.errors.length > 0 && fixPresetText(source).count > 0
+  const { document, errors = [], legacy = false } = parsed ?? {}
+  const ready = document !== undefined && errors.length === 0 && document.entries.length > 0
+  const songTitle = document?.song ? (songs.find((song) => song.slug === document.song)?.title ?? document.song) : undefined
+  let summary = '还没有内容。'
+  if (document && errors.length === 0) {
+    summary =
+      document.entries.length === 0
+        ? '没有找到颜色或文字。'
+        : [
+            `${colorPoints(document).length} 个颜色点`,
+            `${textCues(document).length} 条时间轴文字`,
+            `${textNotes(document).length} 条注释`,
+            ...(songTitle ? [`关联歌曲「${songTitle}」`] : []),
+            ...(legacy ? ['旧版格式，会自动转换'] : []),
+          ].join('，')
+  }
+  return (
+    <Dialog open={open} onClose={onClose} title="导入预设" width={560}>
+      <div className="flex flex-col gap-4">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".mbp,.txt,text/plain"
+          className="hidden"
+          onChange={async (event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) {
+              setFileName(file.name)
+              setSource(await file.text())
+            }
+          }}
+        />
+        <div className="flex items-center gap-3">
+          <Button size="sm" onClick={() => fileRef.current?.click()}>
+            选择文件
+          </Button>
+          <span className="text-faint min-w-0 truncate text-[13px]">{fileName ?? '或者把预设文本粘贴到下面'}</span>
+        </div>
+        <TextArea
+          aria-label="预设文本"
+          rows={8}
+          spellCheck={false}
+          placeholder={'@mbp 1\n@song juejiang\n\n01:38.4 skyT\n01:38.4 > 副歌！全场举高'}
+          value={source}
+          onChange={(event) => {
+            setSource(event.target.value)
+            setFileName(undefined)
+          }}
+          className="font-mono text-[13px] whitespace-pre"
+        />
+        <div className="bg-ground rounded-[14px] px-4 py-3 text-[13px]">
+          {errors.length > 0 ? (
+            <>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <p className="text-negative">{errors.length} 处错误，改好后才能导入</p>
+                {fixable ? (
+                  <Button size="sm" onClick={() => setSource(fixPresetText(source).text)}>
+                    自动修复
+                  </Button>
+                ) : null}
+              </div>
+              <ul className="flex flex-col gap-1">
+                {errors.slice(0, PREVIEW_LINES).map((issue) => (
+                  <li key={`${issue.line}-${issue.message}`} className="flex gap-3">
+                    <span className="text-faint num w-14 shrink-0 whitespace-nowrap">第 {issue.line} 行</span>
+                    <span>{issue.message}</span>
+                  </li>
+                ))}
+                {errors.length > PREVIEW_LINES ? <li className="text-faint">…</li> : null}
+              </ul>
+            </>
+          ) : (
+            <p className={ready ? 'text-muted' : 'text-faint'}>{summary}</p>
+          )}
+        </div>
+        {hasContent ? (
+          <p className="text-faint text-[12px]">
+            导入后会覆盖编辑器里现有的颜色和文字{legacy ? '' : '，关联歌曲以导入的文本为准'}，可以撤销。
+          </p>
+        ) : null}
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            取消
+          </Button>
+          <Button variant="primary" disabled={!ready} onClick={() => document && onImport(document, legacy)}>
+            {hasContent ? '导入并覆盖' : '导入'}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
 
 /** Pick or paste an LRC file and write its lines into the timeline as text. */
 export const LrcImportDialog = ({

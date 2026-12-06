@@ -125,10 +125,11 @@ interface MoreMenuProps {
   onAudio: () => void
   onRemoveAudio: () => void
   onLrc: () => void
+  onImport: () => void
 }
 
 /** The web's own settings, which the mini program does not have. */
-const MoreMenu = ({ open, hasAudio, onClose, onMeta, onSong, onAudio, onRemoveAudio, onLrc }: MoreMenuProps) => {
+const MoreMenu = ({ open, hasAudio, onClose, onMeta, onSong, onAudio, onRemoveAudio, onLrc, onImport }: MoreMenuProps) => {
   if (!open) {
     return null
   }
@@ -138,6 +139,7 @@ const MoreMenu = ({ open, hasAudio, onClose, onMeta, onSong, onAudio, onRemoveAu
     [hasAudio ? '换本地音频' : '载入本地音频', onAudio],
     ...(hasAudio ? ([['移除音频', onRemoveAudio]] as [string, () => void][]) : []),
     ['导入 LRC', onLrc],
+    ['导入预设', onImport],
   ]
   return (
     <>
@@ -260,6 +262,15 @@ export const MobileEditor = ({ editor, id, wide }: MobileEditorProps) => {
   const [selectedFrame, setSelectedFrame] = useState<number | undefined>()
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirm, setConfirm] = useState<Confirm>()
+
+  // 导入预设 replaces the document; 文本 mode shows the imported text.
+  const { imported } = editor
+  useEffect(() => {
+    if (imported) {
+      setText(serializePreset(imported))
+      setIssues([])
+    }
+  }, [imported])
   const [saveQueued, setSaveQueued] = useState(false)
   const visible = useVisibleBox()
 
@@ -720,6 +731,7 @@ export const MobileEditor = ({ editor, id, wide }: MobileEditorProps) => {
           onAudio={() => fileRef.current?.click()}
           onRemoveAudio={unloadAudio}
           onLrc={() => setDialog('lrc')}
+          onImport={() => setDialog('import')}
         />
         {status ? (
           <div
