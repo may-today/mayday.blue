@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppLoginRouteImport } from './routes/_app/login'
 import { Route as AppSongsRouteImport } from './routes/_app/songs'
+import { Route as CoversNameRouteImport } from './routes/covers.$name'
 import { Route as EditIdRouteImport } from './routes/edit.$id'
 import { Route as EditNewRouteImport } from './routes/edit.new'
 import { Route as FontsNameRouteImport } from './routes/fonts.$name'
@@ -39,6 +40,11 @@ const AppSongsRoute = AppSongsRouteImport.update({
   id: '/songs',
   path: '/songs',
   getParentRoute: () => AppRoute,
+} as any)
+const CoversNameRoute = CoversNameRouteImport.update({
+  id: '/covers/$name',
+  path: '/covers/$name',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EditIdRoute = EditIdRouteImport.update({
   id: '/edit/$id',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof AppLoginRoute
   '/songs': typeof AppSongsRouteWithChildren
+  '/covers/$name': typeof CoversNameRoute
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof AppLoginRoute
+  '/covers/$name': typeof CoversNameRoute
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/login': typeof AppLoginRoute
   '/_app/songs': typeof AppSongsRouteWithChildren
+  '/covers/$name': typeof CoversNameRoute
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/songs'
+    | '/covers/$name'
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/covers/$name'
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_app/login'
     | '/_app/songs'
+    | '/covers/$name'
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
@@ -154,6 +166,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  CoversNameRoute: typeof CoversNameRoute
   EditIdRoute: typeof EditIdRoute
   EditNewRoute: typeof EditNewRoute
   FontsNameRoute: typeof FontsNameRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/songs'
       preLoaderRoute: typeof AppSongsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/covers/$name': {
+      id: '/covers/$name'
+      path: '/covers/$name'
+      fullPath: '/covers/$name'
+      preLoaderRoute: typeof CoversNameRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/edit/$id': {
       id: '/edit/$id'
@@ -275,6 +295,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  CoversNameRoute: CoversNameRoute,
   EditIdRoute: EditIdRoute,
   EditNewRoute: EditNewRoute,
   FontsNameRoute: FontsNameRoute,
