@@ -100,6 +100,41 @@ const isTyping = (target: EventTarget | null): boolean =>
 
 const dialogOpen = (): boolean => document.querySelector('dialog[open]') !== null
 
+/**
+ * The editor's three columns, keyboard shortcuts and drag editing need a
+ * computer screen. On a phone it says so first, and can still be opened.
+ */
+const EditorScreenNotice = ({ id }: { id: string | undefined }) => {
+  const [dismissed, setDismissed] = useState(false)
+  if (dismissed) {
+    return null
+  }
+  return (
+    <div className="bg-ground fixed inset-0 z-40 hidden flex-col items-center justify-center gap-6 px-8 text-center max-md:flex">
+      <BrandMark size={32} />
+      <div>
+        <h1 className="text-[20px] font-semibold">请在电脑上编辑预设</h1>
+        <p className="text-muted mt-3 text-[14px] leading-relaxed">
+          编辑器是为电脑大屏和键盘设计的多轨时间线，在手机上很难操作。浏览和管理预设不受影响。
+        </p>
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        <Link
+          to={id ? '/presets/$id' : '/presets'}
+          params={id ? { id } : undefined}
+          search={id ? undefined : { tab: 'mine' }}
+          className="bg-text text-ground inline-flex h-10 items-center rounded-full px-6 text-[14px] font-medium"
+        >
+          返回
+        </Link>
+        <button type="button" onClick={() => setDismissed(true)} className="text-faint cursor-pointer py-2 text-[13px]">
+          仍要打开编辑器
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer }: EditorProps) => {
   const router = useRouter()
   const history = useDocumentHistory(initialDoc)
@@ -870,6 +905,7 @@ export const Editor = ({ id, initialDoc, initialMeta, initialSong, songs, viewer
         onClose={() => setDialog(null)}
         onImport={applyLrc}
       />
+      <EditorScreenNotice id={id} />
     </div>
   )
 }

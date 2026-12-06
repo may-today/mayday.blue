@@ -57,7 +57,7 @@ const SongRow = ({ song, current, children }: { song: { slug: string }; current:
 
 const TrackRow = ({ song, current, note }: { song: SongSummary; current: boolean; note?: string }) => (
   <SongRow song={song} current={current}>
-    <span className="flex h-9 min-w-0 flex-1 items-center gap-3">
+    <span className="flex h-9 min-w-0 flex-1 items-center gap-3 max-md:h-11">
       <span className="font-display min-w-0 truncate text-[15px]">{song.title}</span>
       {note ? <span className="font-display text-faint min-w-0 truncate text-[12px]">{note}</span> : null}
       <span className="num text-faint ml-auto text-[12px]">{formatSongLength(song.meta.length)}</span>
@@ -193,8 +193,11 @@ const SongsLayout = () => {
   const songCount = albums.reduce((sum, album) => sum + album.songs.length, 0)
 
   return (
+    // On phones the list and the song take turns: the list at /songs, the song alone at /songs/$slug.
     <div className="flex min-h-dvh max-[900px]:min-h-[calc(100dvh-48px)]">
-      <aside className="border-border sticky top-0 flex h-dvh w-[340px] shrink-0 flex-col border-r max-[1100px]:w-[280px] max-[900px]:top-12 max-[900px]:h-[calc(100dvh-48px)]">
+      <aside
+        className={`border-border sticky top-0 flex h-dvh w-[340px] shrink-0 flex-col border-r max-[1100px]:w-[280px] max-[900px]:top-12 max-[900px]:h-[calc(100dvh-48px)] max-md:w-full max-md:border-r-0 ${slug ? 'max-md:hidden' : ''}`}
+      >
         <div className="border-border flex h-16 shrink-0 items-center border-b px-4">
           <label className="relative block w-full">
             <span className="sr-only">搜索歌名或歌词</span>
@@ -207,9 +210,9 @@ const SongsLayout = () => {
               placeholder={`搜索 ${songCount} 首歌的歌名或歌词`}
               autoComplete="off"
               spellCheck={false}
-              className="bg-surface placeholder:text-faint h-9 w-full rounded-full pr-10 pl-9 focus-visible:outline-offset-0 text-[14px] outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="bg-surface placeholder:text-faint h-9 w-full rounded-full pr-10 pl-9 focus-visible:outline-offset-0 text-[14px] outline-none max-md:text-[16px] [&::-webkit-search-cancel-button]:hidden"
             />
-            <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2">
+            <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 max-md:hidden">
               <Kbd>/</Kbd>
             </span>
           </label>
@@ -281,7 +284,7 @@ const SongsLayout = () => {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div className={`min-w-0 flex-1 ${slug ? '' : 'max-md:hidden'}`}>
         <Outlet />
       </div>
     </div>

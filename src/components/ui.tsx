@@ -81,16 +81,17 @@ export const Pill = ({
   )
 }
 
+// Text fields are 16px on phones: iOS Safari zooms the page into anything smaller.
 export const TextInput = ({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) => (
   <input
-    className={`bg-surface placeholder:text-faint focus:border-accent h-9 w-full rounded-[10px] border border-[#2e2e2e] px-3 text-[14px] outline-none ${className}`}
+    className={`bg-surface placeholder:text-faint focus:border-accent h-9 w-full rounded-[10px] border border-[#2e2e2e] px-3 text-[14px] outline-none max-md:text-[16px] ${className}`}
     {...props}
   />
 )
 
 export const TextArea = ({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
   <textarea
-    className={`bg-surface placeholder:text-faint focus:border-accent w-full rounded-[10px] border border-[#2e2e2e] px-3 py-2 text-[14px] leading-relaxed outline-none ${className}`}
+    className={`bg-surface placeholder:text-faint focus:border-accent w-full rounded-[10px] border border-[#2e2e2e] px-3 py-2 text-[14px] leading-relaxed outline-none max-md:text-[16px] ${className}`}
     {...props}
   />
 )

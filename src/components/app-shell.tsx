@@ -112,23 +112,43 @@ const Sidebar = () => {
   )
 }
 
+const compactLink = 'text-[#bbbbbb] flex h-full items-center'
+const compactActive = { className: 'text-text' }
+
 /** On narrow windows the sidebar folds into a top bar of the same links. */
-const CompactNav = () => (
-  <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex">
-    <Link to="/songs" className="flex items-center gap-2">
-      <BrandMark size={20} />
-    </Link>
-    <Link to="/songs" className="text-[#bbbbbb]" activeProps={{ className: 'text-text' }}>
-      歌曲
-    </Link>
-    <Link to="/presets" search={{ tab: 'mine' }} className="text-[#bbbbbb]" activeProps={{ className: 'text-text' }}>
-      预设
-    </Link>
-    <Link to="/edit/new" className="text-[#bbbbbb] ml-auto">
-      新建
-    </Link>
-  </nav>
-)
+const CompactNav = () => {
+  const { viewer } = useRouteContext({ from: '__root__' })
+  return (
+    <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex">
+      <Link to="/songs" aria-label="Mayday Blue" className="flex h-full items-center">
+        <BrandMark size={20} />
+      </Link>
+      <Link to="/songs" className={compactLink} activeProps={compactActive}>
+        歌曲
+      </Link>
+      <Link to="/presets" search={{ tab: 'mine' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+        我的
+      </Link>
+      <Link to="/presets" search={{ tab: 'favorites' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+        收藏
+      </Link>
+      <Link to="/presets" search={{ tab: 'discover' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+        发现
+      </Link>
+      <div className="ml-auto flex h-full items-center gap-4">
+        {/* The editor needs a bigger screen than a phone; see EditorScreenNotice. */}
+        <Link to="/edit/new" className={`${compactLink} max-md:hidden`}>
+          新建
+        </Link>
+        {viewer ? null : (
+          <Link to="/login" className="bg-active flex h-8 items-center rounded-full px-3 text-[13px] font-medium">
+            登录
+          </Link>
+        )}
+      </div>
+    </nav>
+  )
+}
 
 export const AppShell = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-dvh">
@@ -140,7 +160,10 @@ export const AppShell = ({ children }: { children: ReactNode }) => (
   </div>
 )
 
-/** A 64px title row: the screen's name, an optional count, and its actions. */
+/**
+ * A 64px title row: the screen's name, an optional count, and its actions.
+ * On phones the actions take a full-width row under the title.
+ */
 export const PageHeader = ({
   title,
   meta,
@@ -150,9 +173,9 @@ export const PageHeader = ({
   meta?: ReactNode
   children?: ReactNode
 }) => (
-  <header className="border-border flex h-16 shrink-0 items-center gap-4 border-b px-7">
-    <h1 className="text-[20px] font-semibold tracking-tight">{title}</h1>
-    {meta ? <span className="text-faint num text-[13px]">{meta}</span> : null}
-    <div className="ml-auto flex items-center gap-2">{children}</div>
+  <header className="border-border flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-3 border-b px-7 py-3 max-md:px-4">
+    <h1 className="min-w-0 text-[20px] font-semibold tracking-tight whitespace-nowrap">{title}</h1>
+    {meta ? <span className="text-faint num min-w-0 truncate text-[13px]">{meta}</span> : null}
+    {children ? <div className="ml-auto flex items-center gap-2 max-md:ml-0 max-md:w-full max-md:flex-wrap">{children}</div> : null}
   </header>
 )

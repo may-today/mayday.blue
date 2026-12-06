@@ -177,13 +177,13 @@ function PresetDetail() {
     <div className="flex min-h-dvh flex-col">
       <PageHeader
         title={
-          <span className="flex items-center gap-3">
+          <span className="flex min-w-0 items-center gap-3">
             <Link
               to="/presets"
               search={{ tab: backTab }}
               aria-label="返回预设列表"
               title="返回预设列表"
-              className="text-muted hover:text-text hover:bg-active -ml-2 inline-flex size-8 items-center justify-center rounded-full"
+              className="text-muted hover:text-text hover:bg-active -ml-2 inline-flex size-8 shrink-0 items-center justify-center rounded-full"
             >
               <BackIcon />
             </Link>
@@ -193,14 +193,14 @@ function PresetDetail() {
         meta={preset.subName ?? undefined}
       />
 
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_360px] gap-6 px-7 py-6 max-[1180px]:grid-cols-1">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)_360px] gap-6 px-7 py-6 max-[1180px]:grid-cols-1 max-md:gap-4 max-md:px-4 max-md:py-4">
+        <div className="flex min-w-0 flex-col gap-6 max-md:gap-4">
           <ColorOverview spans={spans} lines={lines} duration={duration} pointCount={points.length} />
           <TimelineList rows={rows} />
         </div>
 
         <aside className="flex flex-col gap-4">
-          <section className="bg-surface rounded-[20px] p-6">
+          <section className="bg-surface rounded-[20px] p-6 max-md:p-5">
             <h2 className="text-[18px] leading-snug font-semibold break-words">{preset.name}</h2>
             {preset.subName ? <p className="text-muted mt-1 text-[14px]">{preset.subName}</p> : null}
 
@@ -252,11 +252,11 @@ function PresetDetail() {
                 {favorite ? '已收藏' : '收藏'}
               </Button>
               {preset.mine ? (
-                <Button onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })}>
+                <Button onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })} className="max-md:hidden">
                   <EditIcon /> 编辑
                 </Button>
               ) : null}
-              <Button onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })}>
+              <Button onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })} className="max-md:hidden">
                 <CopyIcon /> 复制为新预设
               </Button>
             </div>
@@ -326,8 +326,8 @@ function ColorOverview({
   const restMs = lit - shown.reduce((sum, share) => sum + share.ms, 0)
 
   return (
-    <section aria-label="颜色总览" className="bg-surface rounded-[20px] p-5">
-      <header className="mb-4 flex items-baseline gap-3 px-1">
+    <section aria-label="颜色总览" className="bg-surface rounded-[20px] p-5 max-md:p-4">
+      <header className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
         <h2 className="text-[16px] font-semibold">颜色总览</h2>
         <span className="text-faint num text-[13px]">
           {pointCount} 个颜色点 · {lines.length} 句文字 · {formatTime(duration)}
@@ -359,7 +359,10 @@ function ColorOverview({
           {marks.map((ms) => (
             <span
               key={ms}
-              className="text-faint num absolute top-0 border-l border-[#333] pl-1 font-mono text-[11px] leading-4"
+              className={`text-faint num absolute top-0 border-[#333] font-mono text-[11px] leading-4 ${
+                // A mark at the very end reads leftwards so it stays inside the card.
+                ms / duration > 0.95 ? '-translate-x-full border-r pr-1' : 'border-l pl-1'
+              }`}
               style={{ left: percent(ms) }}
             >
               {formatDuration(ms)}
@@ -396,7 +399,7 @@ function ColorOverview({
 
 function TimelineList({ rows }: { rows: readonly Row[] }) {
   return (
-    <section aria-label="时间轴" className="bg-surface rounded-[20px] p-5">
+    <section aria-label="时间轴" className="bg-surface rounded-[20px] p-5 max-md:p-4">
       <header className="mb-3 flex items-baseline gap-3 px-1">
         <h2 className="text-[16px] font-semibold">时间轴</h2>
         <span className="text-faint num text-[13px]">{rows.length}</span>
@@ -406,7 +409,7 @@ function TimelineList({ rows }: { rows: readonly Row[] }) {
       ) : (
         <ol className="max-h-[560px] overflow-y-auto">
           {rows.map((row) => (
-            <li key={`${row.kind}-${row.time}`} className="flex h-9 items-center gap-4 px-3 text-[14px]">
+            <li key={`${row.kind}-${row.time}`} className="flex h-9 items-center gap-4 px-3 text-[14px] max-md:gap-3 max-md:px-1">
               <span className="text-faint w-[64px] shrink-0 font-mono text-[13px]">{formatTime(row.time)}</span>
               {row.kind === 'color' ? (
                 <>

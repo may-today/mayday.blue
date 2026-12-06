@@ -3,7 +3,7 @@
 import { Link, createFileRoute, useRouteContext } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 
-import { CheckIcon, CopyIcon, ExpandIcon, PlusIcon } from '../../components/icons.tsx'
+import { BackIcon, CheckIcon, CopyIcon, ExpandIcon, PlusIcon } from '../../components/icons.tsx'
 import { StageMode } from '../../components/stage-mode.tsx'
 import { Strip } from '../../components/strip.tsx'
 import { Button, EmptyBlock, Segmented } from '../../components/ui.tsx'
@@ -48,14 +48,14 @@ const LyricRow = ({ line, tone, times }: { line: LyricLine; tone: ToneIndex; tim
   }
   const toned = toneFor(line, tone)
   return (
-    <div className="flex gap-5">
+    <div className="flex gap-5 max-md:gap-3">
       {times ? (
         <span className="num text-faint w-12 shrink-0 pt-[0.55em] text-right font-mono text-[12px]">
           {formatSongLength(line.time)}
         </span>
       ) : null}
       <p className="min-w-0 py-0.5">
-        <span className="block text-[21px] leading-[1.7]">{line.text}</span>
+        <span className="block text-[21px] leading-[1.7] max-md:text-[18px]">{line.text}</span>
         {toned ? <span className="text-muted block pb-1.5 text-[15px] leading-normal">{toned}</span> : null}
       </p>
     </div>
@@ -76,7 +76,7 @@ const Lyrics = ({ song, tone, times }: { song: Song; tone: ToneIndex; times: boo
       {blocks.map((block) => (
         <div
           key={`${block.lines[0]?.time}-${block.chorus}`}
-          className={`border-l-2 pl-6 ${block.chorus ? 'border-accent text-text' : 'border-transparent text-[#e8e8e8]'}`}
+          className={`border-l-2 pl-6 max-md:pl-4 ${block.chorus ? 'border-accent text-text' : 'border-transparent text-[#e8e8e8]'}`}
         >
           {block.lines.map((line, index) => (
             <LyricRow
@@ -252,7 +252,15 @@ const SongPage = () => {
   return (
     <div className="flex min-h-full">
       <div className="min-w-0 flex-1">
-        <div className="border-border bg-ground sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-7 max-[900px]:top-12">
+        <div className="border-border bg-ground sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-7 max-[900px]:top-12 max-md:h-14 max-md:px-4">
+          {/* On phones the song list is a separate screen; this goes back to it. */}
+          <Link
+            to="/songs"
+            aria-label="返回歌曲列表"
+            className="text-muted hover:text-text hover:bg-active -ml-2 hidden size-8 shrink-0 items-center justify-center rounded-full max-md:inline-flex"
+          >
+            <BackIcon />
+          </Link>
           {toneOptions.length > 1 ? (
             <Segmented
               label="歌词注音"
@@ -266,32 +274,34 @@ const SongPage = () => {
               type="button"
               aria-pressed={times}
               onClick={() => setTimes((value) => !value)}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors ${times ? 'bg-raised text-text' : 'text-muted hover:bg-active hover:text-text'}`}
+              aria-label="时间"
+              className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors max-md:px-2.5 ${times ? 'bg-raised text-text' : 'text-muted hover:bg-active hover:text-text'}`}
             >
-              <ClockIcon /> 时间
+              <ClockIcon /> <span className="max-md:hidden">时间</span>
             </button>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="ghost" onClick={copy} disabled={!hasLyrics}>
+            <Button variant="ghost" onClick={copy} disabled={!hasLyrics} aria-label={copied ? '已复制' : '复制歌词'} className="max-md:px-2.5">
               {copied ? <CheckIcon /> : <CopyIcon />}
-              {copied ? '已复制' : '复制歌词'}
+              <span className="max-md:hidden">{copied ? '已复制' : '复制歌词'}</span>
             </Button>
-            <Button variant="secondary" onClick={() => setStage(true)}>
-              <ExpandIcon /> 舞台模式
+            <Button variant="secondary" onClick={() => setStage(true)} aria-label="舞台模式" className="max-md:px-2.5">
+              <ExpandIcon /> <span className="max-md:hidden">舞台模式</span>
             </Button>
+            {/* The editor needs a bigger screen; see EditorScreenNotice. */}
             <Link
               to="/edit/new"
               search={{ song: song.slug }}
-              className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6]"
+              className="bg-text text-ground inline-flex h-9 items-center max-md:hidden gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6]"
             >
               <PlusIcon /> 用这首歌做预设
             </Link>
           </div>
         </div>
 
-        <article className="max-w-[880px] px-7 pt-10 pb-24 min-[1600px]:px-14">
-          <header className="mb-10">
-            <h1 className="font-display text-[44px] leading-[1.15] break-words">{song.title}</h1>
+        <article className="max-w-[880px] px-7 pt-10 pb-24 max-md:px-4 max-md:pt-6 max-md:pb-16 min-[1600px]:px-14">
+          <header className="mb-10 max-md:mb-8">
+            <h1 className="font-display text-[44px] leading-[1.15] break-words max-md:text-[32px]">{song.title}</h1>
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
               {facts
                 .filter(([, value]) => value)
@@ -323,7 +333,7 @@ export const Route = createFileRoute('/_app/songs/$slug')({
     meta: [{ title: loaderData ? `${loaderData.title} · Mayday Blue` : 'Mayday Blue' }],
   }),
   notFoundComponent: () => (
-    <div className="px-7 pt-10">
+    <div className="px-7 pt-10 max-md:px-4">
       <EmptyBlock>没有找到这首歌</EmptyBlock>
     </div>
   ),

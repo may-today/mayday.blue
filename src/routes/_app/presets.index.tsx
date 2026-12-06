@@ -245,7 +245,7 @@ function PresetsPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <PageHeader title={TITLES[tab]} meta={rows.length === presets.length ? presets.length : `${rows.length} / ${presets.length}`}>
-        <div className="relative w-[280px] max-[1100px]:w-[200px]">
+        <div className="relative w-[280px] max-[1100px]:w-[200px] max-md:w-full">
           <SearchIcon className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
           <TextInput
             id={FILTER_ID}
@@ -264,7 +264,7 @@ function PresetsPage() {
             className="rounded-full pr-9 pl-9"
           />
           {query ? null : (
-            <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2">
+            <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 max-md:hidden">
               <Kbd>/</Kbd>
             </span>
           )}
@@ -295,21 +295,35 @@ function PresetsPage() {
         <Link
           to="/edit/new"
           search={{}}
-          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6]"
+          className="bg-text text-ground inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium whitespace-nowrap hover:bg-[#e6e6e6] max-md:hidden"
           title="新建预设（N）"
         >
           <PlusIcon /> 新建预设
         </Link>
       </PageHeader>
 
-      <div className="flex-1 px-7 py-6">
+      <div className="flex-1 px-7 py-6 max-md:px-4 max-md:py-4">
         {tab === 'mine' && viewer && viewer.name === null ? <AuthorNameNotice /> : null}
         {notice ? (
           <p className="bg-warning-bg text-warning mb-4 rounded-[14px] px-5 py-3 text-[14px]">{notice}</p>
         ) : null}
 
         <div className={`bg-surface rounded-[20px] px-2 pb-2 transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          <table className="w-full table-fixed border-collapse text-[14px]">
+          {/* Narrow screens get one card per preset instead of the table. */}
+          <ul className="hidden pt-2 text-[14px] max-[900px]:block">
+            {rows.map((preset) => (
+              <PresetCard
+                key={preset.id}
+                preset={preset}
+                songTitle={preset.song ? (songTitles[preset.song] ?? preset.song) : null}
+                showAuthor={showAuthor}
+                showVisibility={showVisibility}
+                onTogglePublic={() => togglePublic(preset)}
+                onRemove={() => setRemoving(preset)}
+              />
+            ))}
+          </ul>
+          <table className="w-full table-fixed border-collapse text-[14px] max-[900px]:hidden">
             <colgroup>
               <col className="w-[244px] max-[1280px]:w-[164px]" />
               <col />
@@ -355,7 +369,7 @@ function PresetsPage() {
           ) : null}
         </div>
 
-        <p className="text-faint mt-4 flex items-center gap-4 text-[12px]">
+        <p className="text-faint mt-4 flex items-center gap-4 text-[12px] max-md:hidden">
           <span className="flex items-center gap-1.5">
             <Kbd>/</Kbd> 筛选
           </span>
@@ -442,45 +456,110 @@ function PresetRow({
       <Cell className="num text-muted pr-4 text-right">{preset.colorCount}</Cell>
       {showVisibility ? (
         <Cell className="pl-4">
-          {preset.public ? (
-            <Pill tone="accent">
-              <GlobeIcon size={12} /> 公开
-            </Pill>
-          ) : (
-            <Pill>
-              <LockIcon size={12} /> 仅自己
-            </Pill>
-          )}
+          <Visibility isPublic={preset.public} />
         </Cell>
       ) : null}
       <Cell className="num text-muted pr-4 text-right">{formatDate(preset.updatedAt)}</Cell>
       <Cell className="pr-2">
-        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the row click. */}
-        <div
-          onClick={stop}
-          className="flex justify-end gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
-        >
-          {preset.mine ? (
-            <IconButton label="编辑" onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })}>
-              <EditIcon />
-            </IconButton>
-          ) : null}
-          <IconButton label="复制为新预设" onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })}>
-            <CopyIcon />
-          </IconButton>
-          {preset.mine ? (
-            <>
-              <IconButton label={preset.public ? '取消公开' : '公开'} onClick={onTogglePublic}>
-                {preset.public ? <LockIcon /> : <GlobeIcon />}
-              </IconButton>
-              <IconButton label="删除" onClick={onRemove} className="hover:text-negative">
-                <TrashIcon />
-              </IconButton>
-            </>
-          ) : null}
-        </div>
+        <PresetActions
+          preset={preset}
+          onTogglePublic={onTogglePublic}
+          onRemove={onRemove}
+          className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+        />
       </Cell>
     </tr>
+  )
+}
+
+function PresetCard({
+  preset,
+  songTitle,
+  showAuthor,
+  showVisibility,
+  onTogglePublic,
+  onRemove,
+}: {
+  preset: PresetSummary
+  songTitle: string | null
+  showAuthor: boolean
+  showVisibility: boolean
+  onTogglePublic: () => void
+  onRemove: () => void
+}) {
+  const facts = [
+    songTitle ?? '自制',
+    showAuthor ? (preset.mine ? '我' : (preset.author.name ?? '未署名')) : null,
+    `${preset.colorCount} 个颜色点`,
+    formatDate(preset.updatedAt),
+  ]
+  // Copy is the only action on other people's presets, and phones do not get it.
+  const actionRow = showVisibility || preset.mine
+  return (
+    <li className="border-border border-t first:border-t-0">
+      <Link to="/presets/$id" params={{ id: preset.id }} className={`active:bg-active block rounded-[12px] px-3 pt-3 ${actionRow ? '' : 'max-md:pb-3'}`}>
+        <Strip strip={preset.strip} className="h-2.5 w-full" />
+        <span className="mt-2.5 flex items-baseline gap-3">
+          <span className="min-w-0 flex-1 truncate font-medium">{preset.name}</span>
+          <span className="num shrink-0">{formatDuration(preset.durationMs)}</span>
+        </span>
+        {preset.subName ? <span className="text-muted mt-0.5 block truncate text-[13px]">{preset.subName}</span> : null}
+        <span className="text-faint num mt-1 block truncate text-[13px]">{facts.filter(Boolean).join(' · ')}</span>
+      </Link>
+      <div className={`flex min-h-11 items-center gap-2 px-3 ${actionRow ? '' : 'max-md:hidden'}`}>
+        {showVisibility ? <Visibility isPublic={preset.public} /> : null}
+        <PresetActions preset={preset} onTogglePublic={onTogglePublic} onRemove={onRemove} className="ml-auto" />
+      </div>
+    </li>
+  )
+}
+
+const Visibility = ({ isPublic }: { isPublic: boolean }) =>
+  isPublic ? (
+    <Pill tone="accent">
+      <GlobeIcon size={12} /> 公开
+    </Pill>
+  ) : (
+    <Pill>
+      <LockIcon size={12} /> 仅自己
+    </Pill>
+  )
+
+/** Edit and copy open the editor, which phones do not get; see EditorScreenNotice. */
+function PresetActions({
+  preset,
+  onTogglePublic,
+  onRemove,
+  className,
+}: {
+  preset: PresetSummary
+  onTogglePublic: () => void
+  onRemove: () => void
+  className: string
+}) {
+  const navigate = useNavigate()
+  return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the row click.
+    <div onClick={(event) => event.stopPropagation()} className={`flex justify-end gap-0.5 ${className}`}>
+      {preset.mine ? (
+        <IconButton label="编辑" onClick={() => navigate({ params: { id: preset.id }, to: '/edit/$id' })} className="max-md:hidden">
+          <EditIcon />
+        </IconButton>
+      ) : null}
+      <IconButton label="复制为新预设" onClick={() => navigate({ search: { from: preset.id }, to: '/edit/new' })} className="max-md:hidden">
+        <CopyIcon />
+      </IconButton>
+      {preset.mine ? (
+        <>
+          <IconButton label={preset.public ? '取消公开' : '公开'} onClick={onTogglePublic}>
+            {preset.public ? <LockIcon /> : <GlobeIcon />}
+          </IconButton>
+          <IconButton label="删除" onClick={onRemove} className="hover:text-negative">
+            <TrashIcon />
+          </IconButton>
+        </>
+      ) : null}
+    </div>
   )
 }
 
@@ -556,7 +635,7 @@ function AuthorNameNotice() {
   }
 
   return (
-    <form onSubmit={save} className="bg-surface mb-4 flex items-center gap-4 rounded-[20px] px-5 py-4 max-[1100px]:flex-wrap">
+    <form onSubmit={save} className="bg-surface mb-4 flex items-center gap-4 rounded-[20px] px-5 py-4 max-[1100px]:flex-wrap max-md:gap-3">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium">填写署名</p>
         <p className="text-muted mt-0.5 text-[13px]">保存预设前需要署名，会显示在公开预设上。</p>
@@ -568,7 +647,7 @@ function AuthorNameNotice() {
         maxLength={MAX_NICKNAME_LENGTH}
         placeholder="你的署名"
         aria-label="署名"
-        className="w-[220px]"
+        className="w-[220px] max-md:min-w-0 max-md:flex-1"
       />
       <Button variant="primary" type="submit" disabled={saving || !name.trim()}>
         保存署名

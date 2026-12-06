@@ -150,7 +150,7 @@ export const StageMode = ({
     return () => window.removeEventListener('keydown', onKey, { capture: true })
   }, [goTo, lines.length, onClose, step, togglePlay])
 
-  // The hint and cursor go away after a few seconds without the mouse.
+  // The hint and cursor go away after a few seconds without the mouse or a touch.
   useEffect(() => {
     let timer = setTimeout(() => setHintVisible(false), HINT_IDLE_MS)
     const onMove = () => {
@@ -158,10 +158,12 @@ export const StageMode = ({
       clearTimeout(timer)
       timer = setTimeout(() => setHintVisible(false), HINT_IDLE_MS)
     }
-    window.addEventListener('mousemove', onMove)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerdown', onMove)
     return () => {
       clearTimeout(timer)
-      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onMove)
     }
   }, [])
 
@@ -191,7 +193,7 @@ export const StageMode = ({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[6vw] text-center">
         {current ? (
           <>
-            <p className="text-[clamp(48px,7vw,120px)] leading-[1.25] font-semibold tracking-tight break-words" aria-live="polite">
+            <p className="text-[clamp(36px,7vw,120px)] leading-[1.25] font-semibold tracking-tight break-words" aria-live="polite">
               {current.text}
             </p>
             {toned(current) ? (
@@ -203,7 +205,7 @@ export const StageMode = ({
           </>
         ) : (
           <>
-            <h2 className="font-display text-[clamp(64px,11vw,200px)] leading-[1.1] break-words">{song.title}</h2>
+            <h2 className="font-display text-[clamp(48px,11vw,200px)] leading-[1.1] break-words">{song.title}</h2>
             {meta ? <p className="font-display text-muted mt-[3vh] text-[clamp(20px,2vw,36px)]">{meta}</p> : null}
             {lines.length === 0 ? <p className="text-faint mt-[6vh] text-[clamp(18px,1.6vw,28px)]">这首歌没有歌词</p> : null}
           </>
@@ -215,7 +217,7 @@ export const StageMode = ({
       </div>
 
       <div
-        className={`text-faint absolute inset-x-0 bottom-0 flex items-center gap-5 px-8 pb-6 text-[13px] transition-opacity duration-500 ${hintVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`text-faint absolute inset-x-0 bottom-0 flex items-center gap-5 px-8 pb-6 text-[13px] whitespace-nowrap max-md:gap-3 max-md:px-5 transition-opacity duration-500 ${hintVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <button
           type="button"
@@ -231,10 +233,11 @@ export const StageMode = ({
         <span className="num font-mono text-muted">
           {formatSongLength(clock)} / {formatSongLength(songEnd)}
         </span>
-        <span className="num text-faint">
+        <span className="num text-faint max-md:hidden">
           {step === COVER ? '封面' : `${step + 1} / ${lines.length}`}
         </span>
-        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="ml-auto hidden max-md:inline">点左右切换</span>
+        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 max-md:hidden">
           <span className="flex items-center gap-1.5">
             <Kbd>←</Kbd>
             <Kbd>→</Kbd> 上一句 / 下一句
@@ -259,7 +262,7 @@ export const StageMode = ({
           event.stopPropagation()
           onClose()
         }}
-        className={`text-muted hover:text-text hover:bg-active absolute top-6 right-6 flex size-10 cursor-pointer items-center justify-center rounded-full transition-opacity duration-500 ${hintVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`text-muted hover:text-text hover:bg-active absolute top-6 right-6 flex size-10 max-md:top-4 max-md:right-4 cursor-pointer items-center justify-center rounded-full transition-opacity duration-500 ${hintVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <CloseIcon size={20} />
       </button>
