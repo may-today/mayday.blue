@@ -44,7 +44,7 @@ bun run deploy     # vite build，再 wrangler deploy
 
 - `src/routes`：页面。
   - `/songs`、`/songs/$slug`：歌词浏览，含注音切换。提词器是独立网站 [screen.mayday.blue](https://screen.mayday.blue)，侧栏导航直接链过去。
-  - `/presets?tab=mine|favorites|discover`：预设管理；`/presets/$id`：预设详情（颜色总览和时间轴，只展示）。
+  - `/presets?tab=mine|favorites|discover`：预设管理；`/presets/$id`：预设详情（颜色总览和时间轴，只展示），「扫码播放」弹窗展示打开小程序播放页的小程序码，点开才生成，图片由 `/preset-codes/$id` 调 `auth` 云函数的 `presetCode` 生成。
   - `/edit/new`（`?song=` 从歌曲开始，`?from=` 复制已有预设）、`/edit/$id`：预设编辑器，全屏，不带侧边栏。
   - `/login`：扫码登录。`_app` 是带侧边栏的布局。
 - `src/domain`：和小程序共用的预设格式（MBP 1）、编辑操作和场控颜色表，复制自 mayday.blue-mp，改动时两边要同步。

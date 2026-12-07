@@ -13,6 +13,7 @@ import {
   HeartFilledIcon,
   HeartIcon,
   LockIcon,
+  QrCodeIcon,
   TrashIcon,
 } from '../../components/icons.tsx'
 import { PresetGrid, PresetLane } from '../../components/preset-views.tsx'
@@ -130,6 +131,7 @@ function PresetDetail() {
   const [copied, setCopied] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [showCode, setShowCode] = useState(false)
 
   useEffect(() => setFavorite(preset.favorite), [preset.favorite])
 
@@ -179,7 +181,11 @@ function PresetDetail() {
           </span>
         }
         meta={preset.subName ?? undefined}
-      />
+      >
+        <Button onClick={() => setShowCode(true)}>
+          <QrCodeIcon /> 扫码播放
+        </Button>
+      </PageHeader>
 
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_360px] gap-6 px-7 py-6 max-[1180px]:grid-cols-1 max-md:gap-4 max-md:px-4 max-md:py-4">
         <div className="flex min-w-0 flex-col gap-6 max-md:gap-4">
@@ -265,6 +271,11 @@ function PresetDetail() {
         </aside>
       </div>
 
+      {/* The code is generated on demand: Dialog mounts its content only while open. */}
+      <Dialog open={showCode} onClose={() => setShowCode(false)} title="在小程序里播放" width={360}>
+        <PlayCode id={preset.id} isPublic={preset.public} />
+      </Dialog>
+
       <Dialog open={removing} onClose={() => setRemoving(false)} title="删除预设">
         <p className="text-muted mb-6 text-[14px] leading-relaxed">
           确定删除“<span className="text-text">{preset.name}</span>”吗？删除后小程序里也无法再使用，不能恢复。
@@ -288,6 +299,31 @@ const Meta = ({ label, children }: { label: string; children: ReactNode }) => (
     <dd className="min-w-0 truncate">{children}</dd>
   </>
 )
+
+/** The mini program code that opens this preset's player in WeChat. */
+function PlayCode({ id, isPublic }: { id: string; isPublic: boolean }) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="flex flex-col items-center gap-4 pb-2 text-center">
+      <div className="flex size-[220px] items-center justify-center rounded-full bg-white">
+        {failed ? (
+          <span className="px-6 text-[13px] text-[#6b6b6b]">小程序码加载失败，请稍后再试</span>
+        ) : (
+          <img
+            src={`/preset-codes/${id}`}
+            alt="打开这个预设播放页的小程序码"
+            onError={() => setFailed(true)}
+            className="size-full rounded-full"
+          />
+        )}
+      </div>
+      <div>
+        <p className="text-muted text-[14px]">用微信扫码，打开这个预设的播放页</p>
+        {isPublic ? null : <p className="text-faint mt-1.5 text-[12px]">仅自己可见，别人扫码打不开</p>}
+      </div>
+    </div>
+  )
+}
 
 /** The list page's colour strip under a count line. */
 function ColorOverview({

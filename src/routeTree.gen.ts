@@ -17,6 +17,7 @@ import { Route as CoversNameRouteImport } from './routes/covers.$name'
 import { Route as EditIdRouteImport } from './routes/edit.$id'
 import { Route as EditNewRouteImport } from './routes/edit.new'
 import { Route as FontsNameRouteImport } from './routes/fonts.$name'
+import { Route as PresetCodesIdRouteImport } from './routes/preset-codes.$id'
 import { Route as AppPresetsIndexRouteImport } from './routes/_app/presets.index'
 import { Route as AppPresetsIdRouteImport } from './routes/_app/presets.$id'
 import { Route as AppSongsIndexRouteImport } from './routes/_app/songs.index'
@@ -61,6 +62,11 @@ const FontsNameRoute = FontsNameRouteImport.update({
   path: '/fonts/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PresetCodesIdRoute = PresetCodesIdRouteImport.update({
+  id: '/preset-codes/$id',
+  path: '/preset-codes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppPresetsIndexRoute = AppPresetsIndexRouteImport.update({
   id: '/presets/',
   path: '/presets/',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
+  '/preset-codes/$id': typeof PresetCodesIdRoute
   '/presets/$id': typeof AppPresetsIdRoute
   '/songs/$slug': typeof AppSongsSlugRoute
   '/presets/': typeof AppPresetsIndexRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
+  '/preset-codes/$id': typeof PresetCodesIdRoute
   '/': typeof AppIndexRoute
   '/presets/$id': typeof AppPresetsIdRoute
   '/songs/$slug': typeof AppSongsSlugRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/edit/$id': typeof EditIdRoute
   '/edit/new': typeof EditNewRoute
   '/fonts/$name': typeof FontsNameRoute
+  '/preset-codes/$id': typeof PresetCodesIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/presets/$id': typeof AppPresetsIdRoute
   '/_app/songs/$slug': typeof AppSongsSlugRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
+    | '/preset-codes/$id'
     | '/presets/$id'
     | '/songs/$slug'
     | '/presets/'
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
+    | '/preset-codes/$id'
     | '/'
     | '/presets/$id'
     | '/songs/$slug'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/edit/new'
     | '/fonts/$name'
+    | '/preset-codes/$id'
     | '/_app/'
     | '/_app/presets/$id'
     | '/_app/songs/$slug'
@@ -170,6 +182,7 @@ export interface RootRouteChildren {
   EditIdRoute: typeof EditIdRoute
   EditNewRoute: typeof EditNewRoute
   FontsNameRoute: typeof FontsNameRoute
+  PresetCodesIdRoute: typeof PresetCodesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/fonts/$name'
       fullPath: '/fonts/$name'
       preLoaderRoute: typeof FontsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preset-codes/$id': {
+      id: '/preset-codes/$id'
+      path: '/preset-codes/$id'
+      fullPath: '/preset-codes/$id'
+      preLoaderRoute: typeof PresetCodesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/presets/': {
@@ -299,6 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditIdRoute: EditIdRoute,
   EditNewRoute: EditNewRoute,
   FontsNameRoute: FontsNameRoute,
+  PresetCodesIdRoute: PresetCodesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

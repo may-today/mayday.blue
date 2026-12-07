@@ -234,6 +234,10 @@ const handleAuth = (data: Record<string, unknown>) => {
         ? ok({ name: userNames.get(openid) ?? null })
         : fail('UNAUTHENTICATED', '登录已过期，请重新登录')
     }
+    case 'presetCode':
+      return sessions.has(String(data.webSession))
+        ? ok({ code: mockCode(String(data.id)) })
+        : fail('UNAUTHENTICATED', '登录已过期，请重新登录')
     case 'logout':
       sessions.delete(String(data.webSession))
       return ok({ loggedOut: true })

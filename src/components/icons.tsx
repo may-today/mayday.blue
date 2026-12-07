@@ -94,6 +94,9 @@ export const KeyboardIcon = make(
   </>
 )
 export const CheckIcon = make(<path d="M5 12.5l4.5 4.5L19 7.5" />)
+export const QrCodeIcon = make(
+  <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M17 17h3v3h-3" />
+)
 export const CloseIcon = make(<path d="M6 6l12 12M18 6L6 18" />)
 export const GlobeIcon = make(
   <>
