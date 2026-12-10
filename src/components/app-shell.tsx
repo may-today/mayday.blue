@@ -114,39 +114,43 @@ const Sidebar = () => {
   )
 }
 
-const compactLink = 'text-subtle flex h-full items-center'
+const compactLink = 'text-subtle flex h-full shrink-0 items-center whitespace-nowrap'
 const compactActive = { className: 'text-text' }
 
-/** On narrow windows the sidebar folds into a top bar of the same links. */
+/**
+ * On narrow windows the sidebar folds into a top bar of the same links.
+ * On phones the links tighten, and on the narrowest screens they scroll sideways rather than wrap.
+ */
 const CompactNav = () => {
   const { viewer } = useRouteContext({ from: '__root__' })
   return (
-    <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex">
+    <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex max-sm:gap-2.5 max-sm:px-3">
       <Link to="/songs" className="flex h-full shrink-0 items-center">
-        <BrandMark height={20} />
+        <BrandMark height={18} />
       </Link>
-      <Link to="/songs" className={compactLink} activeProps={compactActive}>
-        歌曲
-      </Link>
-      <Link to="/presets" search={{ tab: 'mine' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
-        我的
-      </Link>
-      <Link to="/presets" search={{ tab: 'favorites' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
-        收藏
-      </Link>
-      <Link to="/presets" search={{ tab: 'discover' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
-        发现
-      </Link>
-      <a href={SCREEN_URL} target="_blank" rel="noopener" className={`${compactLink} max-sm:hidden`}>
-        提词器
-      </a>
-      <div className="ml-auto flex h-full items-center gap-4">
-        {viewer ? null : (
-          <Link to="/login" className="bg-active flex h-8 items-center rounded-full px-3 text-[13px] font-medium">
-            登录
-          </Link>
-        )}
+      <div className="flex h-full min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none] max-sm:gap-2.5">
+        <Link to="/songs" className={compactLink} activeProps={compactActive}>
+          歌曲
+        </Link>
+        <Link to="/presets" search={{ tab: 'mine' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+          我的
+        </Link>
+        <Link to="/presets" search={{ tab: 'favorites' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+          收藏
+        </Link>
+        <Link to="/presets" search={{ tab: 'discover' }} className={compactLink} activeOptions={{ includeSearch: true }} activeProps={compactActive}>
+          发现
+        </Link>
+        <a href={SCREEN_URL} target="_blank" rel="noopener" className={`${compactLink} gap-0.5`}>
+          提词器
+          <ExternalIcon size={12} className="text-faint max-sm:hidden" />
+        </a>
       </div>
+      {viewer ? null : (
+        <Link to="/login" className="bg-active flex h-8 shrink-0 items-center rounded-full px-3 text-[13px] font-medium max-sm:px-2.5">
+          登录
+        </Link>
+      )}
     </nav>
   )
 }
