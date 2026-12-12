@@ -8,6 +8,7 @@ import logo from '../assets/logo.png'
 import { logout } from '../lib/session.functions.ts'
 import { forgetViewer } from '../lib/viewer.ts'
 import {
+  BroadcastIcon,
   CompassIcon,
   ExpandIcon,
   ExternalIcon,
@@ -25,8 +26,10 @@ export const BrandMark = ({ height = 22 }: { height?: number }) => (
   </picture>
 )
 
-/** The teleprompter lives on its own site; the nav links out to it. */
+/** The teleprompter and the stage console live on their own sites; the nav links out to them. */
 const SCREEN_URL = 'https://screen.mayday.blue'
+const STAGE_URL = 'https://stage.mayday.blue'
+const STAGE_HINT = '现场工作人员使用：需电脑版 Chrome 或 Edge，并插入帝特 USB 模块'
 
 const navLink =
   'text-subtle hover:text-text flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors'
@@ -79,6 +82,14 @@ const Sidebar = () => {
             <CompassIcon /> 发现
           </Link>
         </NavGroup>
+        <NavGroup label="现场">
+          <a href={STAGE_URL} target="_blank" rel="noopener" title={STAGE_HINT} className={`${navLink} group`}>
+            <BroadcastIcon /> 场控台
+            <span className="text-faint group-hover:text-muted ml-auto transition-colors">
+              <ExternalIcon size={14} />
+            </span>
+          </a>
+        </NavGroup>
       </nav>
 
       {viewer ? (
@@ -119,13 +130,14 @@ const compactActive = { className: 'text-text' }
 
 /**
  * On narrow windows the sidebar folds into a top bar of the same links.
- * On phones the links tighten, and on the narrowest screens they scroll sideways rather than wrap.
+ * On phones the links tighten; below 420px the logo (the same destination as 歌曲) gives way so every link,
+ * including the two external tools, stays on screen. Anything still too wide scrolls sideways rather than wraps.
  */
 const CompactNav = () => {
   const { viewer } = useRouteContext({ from: '__root__' })
   return (
     <nav className="border-border bg-ground sticky top-0 z-20 hidden h-12 items-center gap-4 border-b px-4 text-[14px] max-[900px]:flex max-sm:gap-2.5 max-sm:px-3">
-      <Link to="/songs" className="flex h-full shrink-0 items-center">
+      <Link to="/songs" className="flex h-full shrink-0 items-center max-[419px]:hidden">
         <BrandMark height={18} />
       </Link>
       <div className="flex h-full min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none] max-sm:gap-2.5">
@@ -143,6 +155,10 @@ const CompactNav = () => {
         </Link>
         <a href={SCREEN_URL} target="_blank" rel="noopener" className={`${compactLink} gap-0.5`}>
           提词器
+          <ExternalIcon size={12} className="text-faint max-sm:hidden" />
+        </a>
+        <a href={STAGE_URL} target="_blank" rel="noopener" title={STAGE_HINT} className={`${compactLink} gap-0.5`}>
+          场控台
           <ExternalIcon size={12} className="text-faint max-sm:hidden" />
         </a>
       </div>
