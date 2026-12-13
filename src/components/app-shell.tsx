@@ -28,8 +28,8 @@ export const BrandMark = ({ height = 22 }: { height?: number }) => (
 
 /** The teleprompter and the stage console live on their own sites; the nav links out to them. */
 const SCREEN_URL = 'https://screen.mayday.blue'
-const STAGE_URL = 'https://stage.mayday.blue'
-const STAGE_HINT = '现场工作人员使用：需电脑版 Chrome 或 Edge，并插入帝特 USB 模块'
+export const STAGE_URL = 'https://stage.mayday.blue'
+export const STAGE_HINT = '现场工作人员使用：需电脑版 Chrome 或 Edge，并插入帝特 USB 模块'
 
 const navLink =
   'text-subtle hover:text-text flex h-[34px] items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors'
