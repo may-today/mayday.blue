@@ -3,9 +3,10 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { PageHeader } from '../../components/app-shell.tsx'
+import { PageHeader, STAGE_HINT, STAGE_URL } from '../../components/app-shell.tsx'
 import {
   BackIcon,
+  BroadcastIcon,
   CheckIcon,
   CopyIcon,
   EditIcon,
@@ -184,6 +185,13 @@ function PresetDetail() {
       >
         <Button onClick={() => setShowCode(true)}>
           <QrCodeIcon /> 扫码播放
+        </Button>
+        {/* The console reads the preset with this browser's login and adds it to the show list. */}
+        <Button
+          onClick={() => window.open(`${STAGE_URL}/?preset=${preset.id}`, '_blank', 'noopener')}
+          title={STAGE_HINT}
+        >
+          <BroadcastIcon /> 加入场控台
         </Button>
       </PageHeader>
 
