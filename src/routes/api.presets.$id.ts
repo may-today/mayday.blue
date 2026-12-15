@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import type { PresetDetail } from '../lib/types.ts'
 import { callFunction, CloudError } from '../server/cloud.server.ts'
 import { readSessionToken } from '../server/session.server.ts'
+import { stageCorsHeaders } from '../server/stage-cors.server.ts'
 
 /**
  * One preset for the stage console (stage.mayday.blue), read with the visitor's
@@ -11,27 +12,11 @@ import { readSessionToken } from '../server/session.server.ts'
  * page applies: a logged-in user with the id can read the preset.
  */
 const PRESET_ID = /^c[0-9a-z]{24}$/u
-const STAGE_ORIGIN = 'https://stage.mayday.blue'
-// Local development of the console runs on another localhost port.
-const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/u
-
-const corsHeaders = (request: Request): Record<string, string> => {
-  const origin = request.headers.get('origin') ?? ''
-  const allowed =
-    origin === STAGE_ORIGIN ||
-    (process.env.NODE_ENV !== 'production' && DEV_ORIGIN.test(origin))
-  return allowed
-    ? {
-        'access-control-allow-credentials': 'true',
-        'access-control-allow-origin': origin,
-      }
-    : {}
-}
 
 const reply = (request: Request, status: number, body: unknown): Response =>
   Response.json(body, {
     headers: {
-      ...corsHeaders(request),
+      ...stageCorsHeaders(request),
       'cache-control': 'private, no-store',
       vary: 'Origin, Cookie',
     },

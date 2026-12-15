@@ -22,6 +22,7 @@ import { Route as AppPresetsIndexRouteImport } from './routes/_app/presets.index
 import { Route as AppPresetsIdRouteImport } from './routes/_app/presets.$id'
 import { Route as AppSongsIndexRouteImport } from './routes/_app/songs.index'
 import { Route as AppSongsSlugRouteImport } from './routes/_app/songs.$slug'
+import { Route as ApiLyricsSlugRouteImport } from './routes/api.lyrics.$slug'
 import { Route as ApiPresetsIdRouteImport } from './routes/api.presets.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -88,6 +89,11 @@ const AppSongsSlugRoute = AppSongsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AppSongsRoute,
 } as any)
+const ApiLyricsSlugRoute = ApiLyricsSlugRouteImport.update({
+  id: '/api/lyrics/$slug',
+  path: '/api/lyrics/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPresetsIdRoute = ApiPresetsIdRouteImport.update({
   id: '/api/presets/$id',
   path: '/api/presets/$id',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/preset-codes/$id': typeof PresetCodesIdRoute
   '/presets/$id': typeof AppPresetsIdRoute
   '/songs/$slug': typeof AppSongsSlugRoute
+  '/api/lyrics/$slug': typeof ApiLyricsSlugRoute
   '/api/presets/$id': typeof ApiPresetsIdRoute
   '/presets/': typeof AppPresetsIndexRoute
   '/songs/': typeof AppSongsIndexRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/presets/$id': typeof AppPresetsIdRoute
   '/songs/$slug': typeof AppSongsSlugRoute
+  '/api/lyrics/$slug': typeof ApiLyricsSlugRoute
   '/api/presets/$id': typeof ApiPresetsIdRoute
   '/presets': typeof AppPresetsIndexRoute
   '/songs': typeof AppSongsIndexRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/presets/$id': typeof AppPresetsIdRoute
   '/_app/songs/$slug': typeof AppSongsSlugRoute
+  '/api/lyrics/$slug': typeof ApiLyricsSlugRoute
   '/api/presets/$id': typeof ApiPresetsIdRoute
   '/_app/presets/': typeof AppPresetsIndexRoute
   '/_app/songs/': typeof AppSongsIndexRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/preset-codes/$id'
     | '/presets/$id'
     | '/songs/$slug'
+    | '/api/lyrics/$slug'
     | '/api/presets/$id'
     | '/presets/'
     | '/songs/'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/'
     | '/presets/$id'
     | '/songs/$slug'
+    | '/api/lyrics/$slug'
     | '/api/presets/$id'
     | '/presets'
     | '/songs'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/presets/$id'
     | '/_app/songs/$slug'
+    | '/api/lyrics/$slug'
     | '/api/presets/$id'
     | '/_app/presets/'
     | '/_app/songs/'
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   EditNewRoute: typeof EditNewRoute
   FontsNameRoute: typeof FontsNameRoute
   PresetCodesIdRoute: typeof PresetCodesIdRoute
+  ApiLyricsSlugRoute: typeof ApiLyricsSlugRoute
   ApiPresetsIdRoute: typeof ApiPresetsIdRoute
 }
 
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSongsSlugRouteImport
       parentRoute: typeof AppSongsRoute
     }
+    '/api/lyrics/$slug': {
+      id: '/api/lyrics/$slug'
+      path: '/api/lyrics/$slug'
+      fullPath: '/api/lyrics/$slug'
+      preLoaderRoute: typeof ApiLyricsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/presets/$id': {
       id: '/api/presets/$id'
       path: '/api/presets/$id'
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditNewRoute: EditNewRoute,
   FontsNameRoute: FontsNameRoute,
   PresetCodesIdRoute: PresetCodesIdRoute,
+  ApiLyricsSlugRoute: ApiLyricsSlugRoute,
   ApiPresetsIdRoute: ApiPresetsIdRoute,
 }
 export const routeTree = rootRouteImport

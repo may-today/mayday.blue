@@ -47,6 +47,7 @@ bun run deploy     # vite build，再 wrangler deploy
   - `/presets?tab=mine|favorites|discover`：预设管理；`/presets/$id`：预设详情（颜色总览和时间轴，只展示），「扫码播放」弹窗展示打开小程序播放页的小程序码，点开才生成，图片由 `/preset-codes/$id` 调 `auth` 云函数的 `presetCode` 生成。
   - `/edit/new`（`?song=` 从歌曲开始，`?from=` 复制已有预设）、`/edit/$id`：预设编辑器，全屏，不带侧边栏。
   - `/api/presets/$id`：给场控台（stage.mayday.blue）按 ID 读预设的只读接口，返回名称、作者、时长和 MBP 文本。两个站同属 mayday.blue，场控台请求时浏览器会带上 `mb_session`，接口用这份登录调 `preset` 的 `get`，规则和详情页相同；跨域只对 `https://stage.mayday.blue` 开放（开发模式另外允许 localhost）。详情页「加入场控台」打开 `stage.mayday.blue/?preset=<id>`。
+  - `/api/lyrics/$slug`：给场控台按歌曲读取关联歌词的公开接口，无需登录，返回 `{ slug, lines: [{ time, text }] }`，`time` 单位为毫秒。复用歌曲页的云端数据和服务端缓存，成功响应缓存 10 分钟；跨域范围与预设接口一致。场控台将已读取的歌词随演出单缓存、导出，播放和跳转不依赖实时请求。
   - `/login`：扫码登录。`_app` 是带侧边栏的布局。
 - `src/domain`：和小程序共用的预设格式（MBP 1）、编辑操作和场控颜色表，复制自 mayday.blue-mp，改动时两边要同步。
 - `src/editor`：编辑器的时间线、调色盘、检查器、源码面板、撤销历史、草稿、音频波形（含 IndexedDB 存储）和 LRC 导入。
