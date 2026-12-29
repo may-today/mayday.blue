@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { MAX_CUE_LENGTH, OFF_COLOR, formatTime, parseTime } from '../domain/mbp.ts'
-import type { ColorPoint, PresetDocument } from '../domain/mbp.ts'
+import { MAX_CUE_LENGTH, OFF_COLOR, formatTime, parseTime } from '@may-today/mbp'
+import type { ColorPoint, PresetDocument } from '@may-today/mbp'
 import { colorLabel, swatchBackground } from '../domain/timeline.ts'
 import { Button, Kbd, Segmented, Toggle } from '../components/ui.tsx'
 import type { Selection } from './selection.ts'

@@ -1,8 +1,8 @@
 // Copied from mayday.blue-mp src/pages/preset/cell-summary.tsx, with Taro
-// components as HTML elements. Keep the two copies in sync until they move to
-// a shared package.
-import { colorAt, formatTime } from '../../domain/mbp.ts'
-import type { ColorPoint, TextCue, TextNote } from '../../domain/mbp.ts'
+// components as HTML elements. Keep the two copies in sync by hand: views are
+// per platform and stay out of @may-today/mbp.
+import { colorAt, formatTime } from '@may-today/mbp'
+import type { ColorPoint, TextCue, TextNote } from '@may-today/mbp'
 import { isPaleName, swatchStyle } from './swatch.ts'
 import { NoteMark, ROW_MS } from './timeline-grid.tsx'
 

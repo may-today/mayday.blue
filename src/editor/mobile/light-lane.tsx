@@ -1,16 +1,17 @@
 // Copied from mayday.blue-mp src/pages/preset/light-lane.tsx, with Taro
 // components as HTML elements and pointer events for the drag, which leave a
-// strip at the left edge to iOS's swipe back. Keep the two copies in sync
-// until they move to a shared package.
+// strip at the left edge to iOS's swipe back. Keep the two copies in sync by
+// hand: views are per platform and stay out of @may-today/mbp.
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { PointerEvent } from 'react'
 
-import type { TextKind } from '../../domain/editor.ts'
-import { formatTime, TIME_STEP_MS } from '../../domain/mbp.ts'
-import type { ColorPoint, TextNote } from '../../domain/mbp.ts'
-import type { TimedLine } from '../../domain/timeline.ts'
-import type { ColorRun } from './swatch.ts'
-import { isFlashName, isOffName, runsBetween, swatchStyle } from './swatch.ts'
+import type { TextKind } from '@may-today/mbp/editor'
+import { formatTime, TIME_STEP_MS } from '@may-today/mbp'
+import type { ColorPoint, TextNote } from '@may-today/mbp'
+import type { TimedLine } from '@may-today/mbp/playback'
+import type { ColorRun } from '@may-today/mbp/playback'
+import { isFlashName, isOffName, swatchStyle } from './swatch.ts'
+import { runsBetween } from '@may-today/mbp/playback'
 import { NoteMark } from './timeline-grid.tsx'
 import type { TextSelection } from './timeline-grid.tsx'
 

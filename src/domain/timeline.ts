@@ -1,9 +1,9 @@
-// Playback helpers shared by the preset player and the editor. Adapted from
-// mayday.blue-mp src/presets/playback.ts and display.ts.
-import { flashColors, solidColumns, specialColors } from './field-colors.ts'
-import type { FieldColor } from './field-colors.ts'
-import { MAX_CUE_LENGTH, OFF_COLOR, TIME_STEP_MS, textCues } from './mbp.ts'
-import type { PresetDocument } from './mbp.ts'
+// How the site draws and names field colours, and the linked lyrics lane.
+// Format and timing helpers come from @may-today/mbp.
+import { flashColors, solidColumns, specialColors } from '@may-today/mbp/field-colors'
+import type { FieldColor } from '@may-today/mbp/field-colors'
+import { MAX_CUE_LENGTH, OFF_COLOR, TIME_STEP_MS } from '@may-today/mbp'
+import type { TimedLine } from '@may-today/mbp/playback'
 
 export const allFieldColors: readonly FieldColor[] = [
   ...solidColumns.flat(),
@@ -65,17 +65,6 @@ export const colorLabel = (name: string): string => {
   return step === '4' ? hue : `${hue} ${step}`
 }
 
-export interface TimedLine {
-  time: number
-  text: string
-}
-
-/** Song lyrics (seconds in the song data) as timed lines in ms. */
-export const songLyricLines = (
-  detail: readonly { time: number; text: string }[] = []
-): TimedLine[] =>
-  detail.map(({ time, text }) => ({ text: text.trim(), time: Math.round(time * 1000) }))
-
 /** Linked lyrics snapped to the grid, the way the player merges them. */
 export const lyricCues = (lyrics: readonly TimedLine[]): TimedLine[] => {
   const merged = new Map<number, string>()
@@ -90,26 +79,3 @@ export const lyricCues = (lyrics: readonly TimedLine[]): TimedLine[] => {
   }
   return [...merged].map(([time, text]) => ({ text, time }))
 }
-
-/** Merges linked lyrics with authored cues; authored text wins at the same tick. */
-export const presetLines = (
-  document: PresetDocument,
-  lyrics: readonly TimedLine[] = []
-): TimedLine[] => {
-  const merged = new Map<number, string>()
-  if (document.lyrics) {
-    for (const line of lyricCues(lyrics)) {
-      merged.set(line.time, line.text)
-    }
-  }
-  for (const { time, text } of textCues(document)) {
-    merged.set(time, text)
-  }
-  return [...merged]
-    .map(([time, text]) => ({ text, time }))
-    .toSorted((a, b) => a.time - b.time)
-}
-
-/** The last line at or before `time`, or -1 before the first one. */
-export const lineIndexAt = (lines: readonly TimedLine[], time: number): number =>
-  lines.findLastIndex((line) => line.time <= time)

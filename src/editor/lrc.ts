@@ -7,10 +7,10 @@
 //
 // Several stamps on one line repeat it; word stamps `<mm:ss.xx>` are dropped;
 // `[offset:ms]` moves every line earlier by that much, as players do.
-import { setTextAt, snapTime } from '../domain/editor.ts'
-import type { TextKind } from '../domain/editor.ts'
-import type { PresetDocument } from '../domain/mbp.ts'
-import type { TimedLine } from '../domain/timeline.ts'
+import { setTextAt, snapTime } from '@may-today/mbp/editor'
+import type { TextKind } from '@may-today/mbp/editor'
+import type { PresetDocument } from '@may-today/mbp'
+import type { TimedLine } from '@may-today/mbp/playback'
 
 const STAMP = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/u
 const WORD_STAMP = /<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/gu

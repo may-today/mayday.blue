@@ -10,7 +10,7 @@ import {
   presetDuration,
   presetStrip,
   serializePreset,
-} from '../domain/mbp.ts'
+} from '@may-today/mbp'
 
 const LOGIN_TTL_MS = 2 * 60 * 1000
 const ME = 'mock-openid-me'

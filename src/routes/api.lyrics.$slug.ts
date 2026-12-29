@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { songLyricLines } from '../domain/timeline.ts'
+import { songLyricLines } from '@may-today/mbp/playback'
 import { readSong } from '../server/assets.server.ts'
 import { stageCorsHeaders } from '../server/stage-cors.server.ts'
 

@@ -1,6 +1,6 @@
 // Shapes returned by the `preset` cloud function (mini program
 // src/presets/contract.ts).
-import type { ParseIssue } from '../domain/mbp.ts'
+import type { ParseIssue } from '@may-today/mbp'
 
 export const MAX_NAME_LENGTH = 140
 export const MAX_SUB_NAME_LENGTH = 40

@@ -1,9 +1,9 @@
 // Timeline edits the web editor adds on top of src/domain/editor.ts: moving
 // points, and copying, cutting and pasting a time range.
-import { snapTime } from '../domain/editor.ts'
-import type { EditResult } from '../domain/editor.ts'
-import { MIN_POINT_GAP_MS, colorAt, colorPoints, sortEntries } from '../domain/mbp.ts'
-import type { Entry, PresetDocument } from '../domain/mbp.ts'
+import { snapTime } from '@may-today/mbp/editor'
+import type { EditResult } from '@may-today/mbp/editor'
+import { MIN_POINT_GAP_MS, colorAt, colorPoints, sortEntries } from '@may-today/mbp'
+import type { Entry, PresetDocument } from '@may-today/mbp'
 
 /** Comments sit on the next timed line; ranges only take timed entries. */
 type TimedEntry = Exclude<Entry, { kind: 'comment' }>

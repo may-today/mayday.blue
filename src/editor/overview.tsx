@@ -3,9 +3,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 
-import { snapTime } from '../domain/editor.ts'
-import { OFF_COLOR } from '../domain/mbp.ts'
-import type { ColorPoint, TextCue } from '../domain/mbp.ts'
+import { snapTime } from '@may-today/mbp/editor'
+import { OFF_COLOR } from '@may-today/mbp'
+import type { ColorPoint, TextCue } from '@may-today/mbp'
 import { swatchBackground } from '../domain/timeline.ts'
 import type { Transport } from '../components/use-transport.ts'
 

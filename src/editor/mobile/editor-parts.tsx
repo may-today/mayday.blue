@@ -1,13 +1,13 @@
 // Copied from mayday.blue-mp src/pages/preset/editor-parts.tsx, with Taro
 // components as HTML elements and the icon images inlined as SVG in the text
-// colour, so there is no colour-scheme prop. Keep the two copies in sync until
-// they move to a shared package.
+// colour, so there is no colour-scheme prop. Keep the two copies in sync by
+// hand: views are per platform and stay out of @may-today/mbp.
 import { useEffect, useState } from 'react'
 
-import type { TextKind } from '../../domain/editor.ts'
-import { flashColors, solidColumns, specialColors } from '../../domain/field-colors.ts'
-import type { FieldColor } from '../../domain/field-colors.ts'
-import { formatTime, MAX_CUE_LENGTH } from '../../domain/mbp.ts'
+import type { TextKind } from '@may-today/mbp/editor'
+import { flashColors, solidColumns, specialColors } from '@may-today/mbp/field-colors'
+import type { FieldColor } from '@may-today/mbp/field-colors'
+import { formatTime, MAX_CUE_LENGTH } from '@may-today/mbp'
 import { swatchStyle } from './swatch.ts'
 
 /** The mini program's icons (src/assets/icons/nd), drawn in currentColor. */

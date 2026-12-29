@@ -13,13 +13,14 @@ import {
   setTextAt,
   snapTime,
   unlinkLyrics,
-} from '../domain/editor.ts'
-import type { EditResult } from '../domain/editor.ts'
-import { colorAt, colorPoints, parsePreset, presetDuration, serializePreset } from '../domain/mbp.ts'
-import type { Entry, ParseIssue, PresetDocument } from '../domain/mbp.ts'
+} from '@may-today/mbp/editor'
+import type { EditResult } from '@may-today/mbp/editor'
+import { colorAt, colorPoints, parsePreset, presetDuration, serializePreset } from '@may-today/mbp'
+import type { Entry, ParseIssue, PresetDocument } from '@may-today/mbp'
 import type { Song, SongSummary } from '../domain/song.ts'
-import { lineIndexAt, lyricCues, presetLines, songLyricLines } from '../domain/timeline.ts'
-import type { TimedLine } from '../domain/timeline.ts'
+import { lineIndexAt, presetLines, songLyricLines } from '@may-today/mbp/playback'
+import { lyricCues } from '../domain/timeline.ts'
+import type { TimedLine } from '@may-today/mbp/playback'
 import { createPreset, setAuthorName, updatePreset } from '../lib/preset.functions.ts'
 import { getSong } from '../lib/song.functions.ts'
 import type { Viewer } from '../lib/types.ts'

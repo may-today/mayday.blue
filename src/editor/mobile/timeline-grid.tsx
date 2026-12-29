@@ -1,13 +1,13 @@
 // Copied from mayday.blue-mp src/pages/preset/timeline-grid.tsx, with Taro
 // components as HTML elements and ROW_MS / CELLS_PER_ROW / timelinePage from
-// src/presets/playback.ts. Keep the two copies in sync until they move to a
-// shared package.
+// @may-today/mbp/playback. Keep the two copies in sync by hand: views are per
+// platform and stay out of @may-today/mbp.
 import { memo, useMemo } from 'react'
 import type { CSSProperties } from 'react'
 
-import type { TextKind } from '../../domain/editor.ts'
-import { colorAt, formatTime, TIME_STEP_MS } from '../../domain/mbp.ts'
-import type { ColorPoint, TextCue, TextNote } from '../../domain/mbp.ts'
+import type { TextKind } from '@may-today/mbp/editor'
+import { colorAt, formatTime, TIME_STEP_MS } from '@may-today/mbp'
+import type { ColorPoint, TextCue, TextNote } from '@may-today/mbp'
 import { isFlashName, isOffName, isPaleName, swatchStyle } from './swatch.ts'
 
 export const CELLS_PER_ROW = 10

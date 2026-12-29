@@ -1,7 +1,7 @@
 // The colour palette: the field-control colours the lightsticks know, with
 // their keyboard keys. Picking one sets the brush (and recolours the selected
 // point); pressing a key paints at the playhead, also while playing.
-import { flashColors, solidColumns, specialColors } from '../domain/field-colors.ts'
+import { flashColors, solidColumns, specialColors } from '@may-today/mbp/field-colors'
 import { colorLabel, swatchBackground } from '../domain/timeline.ts'
 import { Kbd } from '../components/ui.tsx'
 

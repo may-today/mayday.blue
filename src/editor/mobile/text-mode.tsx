@@ -1,11 +1,12 @@
 // Copied from mayday.blue-mp src/pages/preset/text-mode.tsx, with Taro
-// components as HTML elements and the 格式 sheet as the site's Dialog. Keep
-// the two copies in sync until they move to a shared package.
+// components as HTML elements and the 格式 sheet as the site's Dialog. Keep the
+// two copies in sync by hand: views are per platform and stay out of
+// @may-today/mbp.
 import { useEffect, useRef } from 'react'
 
 import { Dialog } from '../../components/ui.tsx'
-import { flashColors, solidColumns, specialColors } from '../../domain/field-colors.ts'
-import type { ParseIssue } from '../../domain/mbp.ts'
+import { flashColors, solidColumns, specialColors } from '@may-today/mbp/field-colors'
+import type { ParseIssue } from '@may-today/mbp'
 import { swatchStyle } from './swatch.ts'
 
 const pillClassName =

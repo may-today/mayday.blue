@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 
-import type { ParseIssue } from '../domain/mbp.ts'
+import type { ParseIssue } from '@may-today/mbp'
 import { callFunction, CloudError } from '../server/cloud.server.ts'
 import { clearSession, readSessionToken } from '../server/session.server.ts'
 import type {

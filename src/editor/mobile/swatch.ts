@@ -1,11 +1,9 @@
 // Copied from mayday.blue-mp src/pages/preset/swatch.ts (the parts the editor
-// uses) and presetSwatch from src/presets/display.ts. Keep the two copies in
-// sync until they move to a shared package.
+// uses), drawn for the site. Keep the two copies in sync by hand: styling is
+// per platform and stays out of @may-today/mbp.
 import type { CSSProperties } from 'react'
 
-import { flashColors, solidColumns, specialColors } from '../../domain/field-colors.ts'
-import { colorAt, OFF_COLOR } from '../../domain/mbp.ts'
-import type { ColorPoint } from '../../domain/mbp.ts'
+import { presetSwatch } from '@may-today/mbp/display'
 
 const LIGHT_LUMINANCE = 0.8
 const HEX_CHANNEL = 255
@@ -13,24 +11,6 @@ const RAINBOW_STOPS = '#df89b5, #bfd9fe'
 /** The rainbow preview, run along the shape's long side. */
 export const rainbowImage = (vertical: boolean): string =>
   `linear-gradient(${vertical ? 'to bottom' : 'to right'}, ${RAINBOW_STOPS})`
-
-const swatches = new Map<string, string>(
-  [...solidColumns.flat(), ...flashColors, ...specialColors].map(({ name, color }) => [name, color])
-)
-
-export type Swatch = { kind: 'off' } | { kind: 'rainbow' } | { kind: 'color'; color: string }
-
-/** How a field colour is drawn in previews; colour names are never shown. */
-export const presetSwatch = (name: string): Swatch => {
-  if (name === OFF_COLOR) {
-    return { kind: 'off' }
-  }
-  const color = swatches.get(name)
-  if (color === undefined) {
-    return { kind: 'off' }
-  }
-  return color === 'rainbow' ? { kind: 'rainbow' } : { color, kind: 'color' }
-}
 
 /** Pale swatches need a hairline to stand out on light surfaces. */
 export const isPale = (hex: string): boolean => {
@@ -68,31 +48,4 @@ export const swatchStyle = (name: string, vertical = false): CSSProperties => {
         border: '1px solid var(--color-outline)',
       }
     : { backgroundColor: swatch.color }
-}
-
-/** A stretch of one colour: [start, end). */
-export interface ColorRun {
-  color: string
-  start: number
-  end: number
-  /** A colour point starts the run (not just the edge of a window). */
-  starts: boolean
-}
-
-/** The colours lit inside [start, end), in order. */
-export const runsBetween = (points: readonly ColorPoint[], start: number, end: number): ColorRun[] => {
-  const runs: ColorRun[] = []
-  let from = start
-  let color = colorAt(points, start)
-  let starts = points.some((point) => point.time === start)
-  for (const point of points) {
-    if (point.time <= start || point.time >= end) {
-      continue
-    }
-    runs.push({ color, end: point.time, start: from, starts })
-    ;({ color, time: from } = point)
-    starts = true
-  }
-  runs.push({ color, end, start: from, starts })
-  return runs
 }

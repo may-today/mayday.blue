@@ -3,9 +3,9 @@
 // type, and timeline edits rewrite the text.
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
-import { fixPresetText } from '../domain/mbp-fix.ts'
-import { formatTime, parsePreset, serializePreset } from '../domain/mbp.ts'
-import type { Entry, ParseIssue, PresetDocument } from '../domain/mbp.ts'
+import { fixPresetText } from '@may-today/mbp/fix'
+import { formatTime, parsePreset, serializePreset } from '@may-today/mbp'
+import type { Entry, ParseIssue, PresetDocument } from '@may-today/mbp'
 import { colorLabel, swatchBackground } from '../domain/timeline.ts'
 import { Button, Segmented } from '../components/ui.tsx'
 import type { Selection } from './selection.ts'

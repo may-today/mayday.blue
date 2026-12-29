@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-import type { PresetDocument } from '../domain/mbp.ts'
+import type { PresetDocument } from '@may-today/mbp'
 
 const MAX_HISTORY = 200
 /** Edits with the same key inside this window become one undo step (typing, dragging). */

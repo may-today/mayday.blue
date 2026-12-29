@@ -1,8 +1,8 @@
 // Read-only 方格 and 光轨 views of a preset, after mayday.blue-mp
 // src/pages/preset/timeline-grid.tsx and light-lane.tsx, without a playhead.
-import { OFF_COLOR, formatTime } from '../domain/mbp.ts'
+import { OFF_COLOR, formatTime } from '@may-today/mbp'
 import { colorLabel, isFlashColor, swatchBackground } from '../domain/timeline.ts'
-import type { TimedLine } from '../domain/timeline.ts'
+import type { TimedLine } from '@may-today/mbp/playback'
 
 /** A stretch of one colour, [start, end). */
 export interface Span {

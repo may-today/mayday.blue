@@ -24,7 +24,7 @@ import {
   ZoomOutIcon,
 } from '../components/icons.tsx'
 import { Button, IconButton, Pill } from '../components/ui.tsx'
-import { OFF_COLOR, formatTime, presetDuration, textCues } from '../domain/mbp.ts'
+import { OFF_COLOR, formatTime, presetDuration, textCues } from '@may-today/mbp'
 import { BottomPanel } from './bottom-panel.tsx'
 import { AuthorNameDialog, LrcImportDialog, MetaDialog, PresetImportDialog, ShortcutsDialog, SongPickerDialog } from './dialogs.tsx'
 import { Inspector } from './inspector.tsx'

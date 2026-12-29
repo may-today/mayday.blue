@@ -4,7 +4,7 @@
 // give the exact time every frame to things like a playhead.
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { TIME_STEP_MS } from '../domain/mbp.ts'
+import { TIME_STEP_MS } from '@may-today/mbp'
 
 type Listener = (time: number) => void
 

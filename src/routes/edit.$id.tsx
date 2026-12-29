@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { parsePreset } from '../domain/mbp.ts'
+import { parsePreset } from '@may-today/mbp'
 import { Editor } from '../editor/editor.tsx'
 import { getPreset } from '../lib/preset.functions.ts'
 import { getSong, listSongIndex } from '../lib/song.functions.ts'

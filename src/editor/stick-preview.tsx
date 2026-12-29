@@ -1,6 +1,6 @@
 // What a lightstick shows at the playhead: the lit colour, blinking for flash
 // colours and cycling for rainbow while playing.
-import { OFF_COLOR } from '../domain/mbp.ts'
+import { OFF_COLOR } from '@may-today/mbp'
 import { colorLabel, isFlashColor, swatchBackground } from '../domain/timeline.ts'
 
 export const StickPreview = ({
