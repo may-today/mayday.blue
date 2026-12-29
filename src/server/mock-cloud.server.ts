@@ -186,6 +186,11 @@ const seed: MockPreset[] = [
 const presets = new Map(seed.map((preset) => [preset.id, preset]))
 favorites.add(`${ME}:cmock00000000000000000004`)
 
+/** Details only: the frames need the real files. */
+const officialShows = [
+  { durationMs: 6_625_000, id: 'mock-online-concert', name: '线上跨年演唱会', subName: null },
+]
+
 const ok = (data: unknown) => ({ data, ok: true })
 const fail = (code: string, message: string, issues?: unknown[]) => ({
   ok: false as const,
@@ -336,6 +341,15 @@ const handlePreset = (data: Record<string, unknown>) => {
       const preset = presets.get(String(data.id))
       return preset ? ok(detail(preset, openid)) : fail('NOT_FOUND', '预设不存在')
     }
+    case 'listOfficial':
+      return ok(officialShows)
+    case 'getOfficialFrames': {
+      const show = officialShows.find(({ id }) => id === data.id)
+      if (!show) {
+        return fail('NOT_FOUND', '预设不存在')
+      }
+      return data.key ? fail('UNAVAILABLE', '本地没有灯光数据') : ok({ ...show, updatedAt: '2026-12-01T00:00:00.000Z' })
+    }
     case 'create': {
       if (!userNames.get(openid)) {
         return fail('BAD_REQUEST', '请先填写署名')
@@ -435,7 +449,12 @@ export const confirmNewestMockLogin = (): boolean => {
 }
 
 export const callMockFunction = (
-  name: 'auth' | 'preset',
+  name: 'audioSyncPreview' | 'auth' | 'preset',
   data: Record<string, unknown>
-): Promise<unknown> =>
-  Promise.resolve(name === 'auth' ? handleAuth(data) : handlePreset(data))
+): Promise<unknown> => {
+  // Matching needs the real recordings, so the mock shows offer no sync.
+  if (name === 'audioSyncPreview') {
+    return Promise.resolve({ code: 'unavailable', ok: false })
+  }
+  return Promise.resolve(name === 'auth' ? handleAuth(data) : handlePreset(data))
+}

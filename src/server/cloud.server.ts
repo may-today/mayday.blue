@@ -4,7 +4,7 @@ import tcb from '@cloudbase/node-sdk'
 
 import { callMockFunction } from './mock-cloud.server.ts'
 
-export type FunctionName = 'auth' | 'preset'
+export type FunctionName = 'audioSyncPreview' | 'auth' | 'preset'
 
 type CloudResponse =
   | { ok: true; data: unknown }
@@ -12,6 +12,8 @@ type CloudResponse =
       ok: false
       error: { code: string; message: string; issues?: unknown[] }
     }
+  /** `audioSyncPreview` answers with a bare code. */
+  | { ok: false; code: string; error?: undefined }
 
 /** A cloud function refused the call; `code` comes from the function. */
 export class CloudError extends Error {
@@ -54,6 +56,9 @@ export const callFunction = async <T>(
     throw new CloudError('NETWORK', '服务返回了无效结果')
   }
   if (!result.ok) {
+    if (!result.error) {
+      throw new CloudError(result.code, result.code)
+    }
     throw new CloudError(
       result.error.code,
       result.error.message,

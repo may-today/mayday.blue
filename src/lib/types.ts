@@ -28,6 +28,23 @@ export interface PresetDetail extends PresetSummary {
   createdAt: string
 }
 
+/** An official preset: a film's light show, played by the stage console but never drawn. */
+export interface OfficialPresetSummary {
+  id: string
+  name: string
+  subName: string | null
+  /** The length the publisher gives, not the last frame's end. */
+  durationMs: number
+}
+
+export interface OfficialPresetFrames extends OfficialPresetSummary {
+  /** Present when the film's sound can be recognised. */
+  audioSync?: { revision: string }
+  /** Encrypted for the page that asked; opened only there. */
+  frames?: { key: string; segments: string[] }
+  updatedAt: string
+}
+
 /** What a save sends; `@song` in `content` decides the linked song. */
 export interface PresetFields {
   name: string
